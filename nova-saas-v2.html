@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nova AI</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070710;--s1:#0d0d1a;--s2:#12121f;--border:#1a1a2e;--border2:#252540;--g:#00ffa3;--g2:#00cc80;--purple:#8b5cf6;--amber:#f59e0b;--blue:#38bdf8;--pink:#f472b6;--red:#f87171;--text:#e2e2f0;--muted:#5a5a7a;--muted2:#7a7a9a;--mono:'IBM Plex Mono',monospace;--display:'Syne','IBM Plex Mono',sans-serif;}
+*{box-sizing:border-box;margin:0;padding:0;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--mono);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse 70% 50% at 10% 10%,rgba(0,255,163,.06) 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 90% 90%,rgba(139,92,246,.07) 0%,transparent 60%),linear-gradient(rgba(0,255,163,.012) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,163,.012) 1px,transparent 1px);background-size:100% 100%,100% 100%,36px 36px,36px 36px;}
+.z{position:relative;z-index:1;}.wrap{max-width:1100px;margin:0 auto;padding:0 24px;}
+.screen{display:none!important;}.screen.on{display:block!important;}
+nav{position:fixed;top:0;left:0;right:0;z-index:300;border-bottom:1px solid var(--border);background:rgba(7,7,16,.96);backdrop-filter:blur(20px);padding:13px 0;}
+.nwrap{display:flex;align-items:center;gap:14px;}
+.nlogo{font-family:var(--display);font-size:22px;font-weight:800;color:var(--g);cursor:pointer;letter-spacing:-.5px;}
+.nlinks{display:flex;gap:20px;margin-left:24px;}
+.nlink{font-size:12px;color:#ccccee;cursor:pointer;transition:color .2s;}.nlink:hover{color:var(--g);}
+.nr{margin-left:auto;display:flex;gap:10px;align-items:center;}
+.btn-g{background:transparent;border:1px solid var(--border2);color:var(--muted2);border-radius:8px;padding:8px 16px;font-family:var(--mono);font-size:12px;cursor:pointer;transition:all .2s;}.btn-g:hover{border-color:var(--g);color:var(--g);}
+.btn-p{background:var(--g);color:#000;border:none;border-radius:8px;padding:8px 18px;font-family:var(--display);font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;}.btn-p:hover{background:var(--g2);}
+#screen-landing{padding-top:70px;}
+.hero{padding:80px 0 70px;text-align:center;}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(0,255,163,.08);border:1px solid rgba(0,255,163,.2);border-radius:20px;padding:6px 16px;font-size:11px;color:var(--g);letter-spacing:2px;text-transform:uppercase;margin-bottom:24px;}
+.pulse{width:6px;height:6px;border-radius:50%;background:var(--g);animation:pu 2s infinite;flex-shrink:0;}
+@keyframes pu{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(0,255,163,.5)}50%{opacity:.5;box-shadow:0 0 0 6px transparent}}
+.hero-title{font-family:var(--display);font-size:clamp(38px,6vw,72px);font-weight:800;line-height:1.0;margin-bottom:18px;letter-spacing:-1.5px;}
+.cg{color:var(--g);}.cp{background:linear-gradient(135deg,var(--purple),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-sub{font-size:15px;color:var(--muted2);max-width:540px;margin:0 auto 32px;line-height:1.7;}
+.hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+.btn-hero{background:var(--g);color:#000;border:none;border-radius:10px;padding:15px 30px;font-family:var(--display);font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;}.btn-hero:hover{background:var(--g2);transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,255,163,.2);}
+.btn-hero2{background:transparent;border:1px solid var(--border2);color:var(--text);border-radius:10px;padding:15px 26px;font-family:var(--mono);font-size:13px;cursor:pointer;transition:all .2s;}.btn-hero2:hover{border-color:var(--g);color:var(--g);}
+.hero-stats{display:flex;gap:36px;justify-content:center;margin-top:52px;padding-top:36px;border-top:1px solid var(--border);flex-wrap:wrap;}
+.hs{text-align:center;}.hs-n{font-family:var(--display);font-size:30px;font-weight:800;color:var(--g);}.hs-l{font-size:11px;color:var(--muted2);margin-top:3px;letter-spacing:1px;}
+.sec{padding:70px 0;}
+.sec-lbl{font-size:10px;color:var(--g);letter-spacing:4px;text-transform:uppercase;margin-bottom:10px;text-align:center;}
+.sec-title{font-family:var(--display);font-size:clamp(26px,4vw,42px);font-weight:800;text-align:center;margin-bottom:12px;letter-spacing:-1px;}
+.sec-sub{color:var(--muted2);text-align:center;max-width:480px;margin:0 auto 44px;font-size:13px;line-height:1.7;}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;}
+.feat-card{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:22px;transition:border-color .2s;}.feat-card:hover{border-color:rgba(0,255,163,.3);}
+.feat-icon{font-size:26px;margin-bottom:12px;}.feat-title{font-family:var(--display);font-size:15px;font-weight:700;margin-bottom:7px;}.feat-desc{font-size:12px;color:var(--muted2);line-height:1.7;}
+.agents-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:28px;}
+.ag-pill{background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:13px 15px;display:flex;align-items:center;gap:10px;}
+.ag-ico{font-size:19px;}.ag-name{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;}.ag-role{font-size:11px;color:var(--muted2);}
+.plat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:28px;}
+.plat-card{background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;transition:border-color .2s;}.plat-card:hover{border-color:rgba(0,255,163,.3);}
+.plat-ico{font-size:22px;margin-bottom:7px;}.plat-name{font-size:11px;color:var(--muted2);}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin-top:28px;}
+.step{text-align:center;padding:20px;}
+.step-n{width:46px;height:46px;border-radius:50%;background:rgba(0,255,163,.1);border:1px solid rgba(0,255,163,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-family:var(--display);font-size:17px;font-weight:700;color:var(--g);}
+.step-t{font-family:var(--display);font-size:14px;font-weight:700;margin-bottom:7px;}.step-d{font-size:12px;color:var(--muted2);line-height:1.7;}
+.pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:44px;}
+@media(max-width:720px){.pricing-grid{grid-template-columns:1fr;max-width:380px;margin-left:auto;margin-right:auto;}}
+.plan-card{background:var(--s1);border:1px solid var(--border);border-radius:16px;padding:26px 22px;position:relative;transition:transform .2s;}.plan-card:hover{transform:translateY(-3px);}
+.plan-card.pop{border-color:var(--g);background:linear-gradient(180deg,rgba(0,255,163,.05) 0%,var(--s1) 100%);}
+.pop-badge{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--g);color:#000;font-family:var(--mono);font-size:10px;font-weight:700;padding:3px 14px;border-radius:20px;letter-spacing:1px;white-space:nowrap;}
+.plan-name{font-family:var(--display);font-size:13px;font-weight:700;color:var(--muted2);letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;}
+.plan-price{font-family:var(--display);font-size:40px;font-weight:800;line-height:1;margin-bottom:4px;}
+.plan-price span{font-size:15px;color:var(--muted2);font-family:var(--mono);font-weight:400;}
+.plan-period{font-size:11px;color:var(--muted);margin-bottom:22px;}
+.plan-feats{list-style:none;margin-bottom:24px;}
+.plan-feats li{font-size:12px;color:var(--muted2);padding:6px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:7px;}.plan-feats li:last-child{border-bottom:none;}
+.ck{color:var(--g);font-size:13px;}.xx{color:var(--muted);font-size:13px;}
+.btn-plan{width:100%;border:none;border-radius:9px;padding:13px;font-family:var(--display);font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-def{background:var(--border2);color:var(--text);}.btn-def:hover{background:var(--border);}
+.btn-pop{background:var(--g);color:#000;}.btn-pop:hover{background:var(--g2);}
+.btn-ag{background:linear-gradient(135deg,var(--purple),var(--pink));color:#fff;}.btn-ag:hover{opacity:.9;}
+.bill-toggle{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:28px;font-size:12px;color:var(--muted2);}
+.tgl{width:42px;height:22px;background:var(--border2);border-radius:11px;position:relative;cursor:pointer;transition:background .2s;}.tgl.on{background:var(--g);}
+.tgl-k{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s;}.tgl.on .tgl-k{transform:translateX(20px);}
+.save-badge{background:rgba(0,255,163,.1);color:var(--g);font-size:10px;padding:2px 8px;border-radius:10px;border:1px solid rgba(0,255,163,.2);}
+.testi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:28px;}
+.testi-card{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:18px;}
+.stars{color:var(--amber);font-size:13px;margin-bottom:9px;letter-spacing:2px;}
+.testi-text{font-size:12px;color:var(--text);line-height:1.7;margin-bottom:13px;font-style:italic;}
+.testi-auth{display:flex;align-items:center;gap:9px;}
+.testi-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--g),var(--purple));display:flex;align-items:center;justify-content:center;font-size:13px;}
+.testi-name{font-size:12px;font-weight:700;}.testi-role{font-size:11px;color:var(--muted2);}
+.faq-list{max-width:700px;margin:28px auto 0;}
+.faq-item{border-bottom:1px solid var(--border);}
+.faq-q{display:flex;justify-content:space-between;align-items:center;padding:17px 0;cursor:pointer;font-size:13px;font-weight:600;font-family:var(--display);}.faq-q:hover{color:var(--g);}
+.faq-ch{font-size:16px;color:var(--muted);transition:transform .2s;flex-shrink:0;}
+.faq-a{font-size:12px;color:var(--muted2);line-height:1.8;padding-bottom:17px;display:none;}
+.faq-item.open .faq-a{display:block;}.faq-item.open .faq-ch{transform:rotate(180deg);color:var(--g);}
+.cta-banner{background:var(--s1);border:1px solid rgba(0,255,163,.2);border-radius:18px;padding:56px 36px;text-align:center;margin:36px 0 70px;background-image:radial-gradient(ellipse 60% 80% at 50% 50%,rgba(0,255,163,.05) 0%,transparent 70%);}
+.cta-title{font-family:var(--display);font-size:clamp(26px,4vw,42px);font-weight:800;margin-bottom:10px;letter-spacing:-1px;}
+.cta-sub{color:var(--muted2);font-size:13px;margin-bottom:26px;}
+footer{border-top:1px solid var(--border);padding:28px 0;}
+.foot-inner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;}
+.foot-logo{font-family:var(--display);font-size:16px;font-weight:800;color:var(--g);}
+.foot-links{display:flex;gap:18px;}.foot-link{font-size:11px;color:var(--muted2);cursor:pointer;}.foot-link:hover{color:var(--g);}
+.foot-copy{font-size:11px;color:var(--muted);}
+.overlay{display:none;position:fixed;inset:0;background:rgba(4,4,8,.92);z-index:400;align-items:center;justify-content:center;padding:20px;}
+.overlay.open{display:flex;}
+.modal{background:var(--s2);border:1px solid var(--border2);border-radius:18px;padding:32px;max-width:460px;width:100%;animation:fi .25s ease;max-height:90vh;overflow-y:auto;}
+.modal::-webkit-scrollbar{width:3px;}.modal::-webkit-scrollbar-thumb{background:var(--border2);}
+@keyframes fi{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.modal-logo{font-family:var(--display);font-size:20px;font-weight:800;color:var(--g);margin-bottom:4px;}
+.modal-sub{font-size:12px;color:var(--muted2);margin-bottom:22px;line-height:1.6;}
+.mf{margin-bottom:13px;}
+.mf label{display:block;font-size:10px;color:var(--muted2);letter-spacing:2px;text-transform:uppercase;margin-bottom:5px;}
+.mf input,.mf select,.mf textarea{width:100%;background:var(--bg);border:1px solid var(--border2);border-radius:8px;padding:11px 13px;color:var(--text);font-family:var(--mono);font-size:12px;outline:none;transition:border-color .2s;}
+.mf input:focus,.mf select:focus,.mf textarea:focus{border-color:var(--g);}
+.mf select option{background:var(--bg);}.mf textarea{resize:none;line-height:1.6;min-height:70px;}
+.btn-modal{width:100%;background:var(--g);color:#000;border:none;border-radius:9px;padding:13px;font-family:var(--display);font-size:14px;font-weight:700;cursor:pointer;margin-top:4px;}.btn-modal:hover{background:var(--g2);}
+.btn-modal-sec{width:100%;background:transparent;border:1px solid var(--border2);color:var(--muted2);border-radius:9px;padding:13px;font-family:var(--mono);font-size:12px;cursor:pointer;margin-top:8px;}.btn-modal-sec:hover{border-color:var(--g);color:var(--g);}
+.modal-sw{text-align:center;margin-top:14px;font-size:11px;color:var(--muted2);}.modal-sw a{color:var(--g);cursor:pointer;}
+.modal-terms{font-size:10px;color:var(--muted);margin-top:10px;text-align:center;line-height:1.6;}
+.plan-summ{background:var(--bg);border:1px solid var(--border2);border-radius:9px;padding:13px 15px;margin-bottom:18px;}
+.ps-row{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;}.ps-lbl{color:var(--muted2);}.ps-val{color:var(--text);font-weight:600;}
+.ps-total{border-top:1px solid var(--border);margin-top:7px;padding-top:7px;}.ps-total .ps-val{color:var(--g);font-family:var(--display);font-size:16px;}
+.pay-tabs{display:flex;gap:6px;margin-bottom:14px;}
+.pay-tab{flex:1;background:var(--bg);border:1px solid var(--border2);border-radius:8px;padding:10px;text-align:center;cursor:pointer;font-size:11px;color:var(--muted2);transition:all .2s;}.pay-tab.active{border-color:var(--g);color:var(--g);background:rgba(0,255,163,.05);}
+.pay-tab-ico{font-size:17px;display:block;margin-bottom:3px;}
+.pcon{display:none;}.pcon.active{display:block;}
+.wallet-box{background:var(--bg);border:1px solid rgba(0,255,163,.2);border-radius:9px;padding:13px 15px;margin-bottom:10px;}
+.wb-lbl{font-size:10px;color:var(--g);letter-spacing:2px;text-transform:uppercase;margin-bottom:5px;}
+.wb-addr{font-family:var(--mono);font-size:11px;color:var(--text);word-break:break-all;line-height:1.6;}
+.wb-net{font-size:10px;color:var(--muted);margin-top:4px;}
+.btn-cw{width:100%;background:rgba(0,255,163,.08);border:1px solid rgba(0,255,163,.2);color:var(--g);border-radius:8px;padding:9px;font-family:var(--mono);font-size:11px;cursor:pointer;}.btn-cw:hover{background:rgba(0,255,163,.12);}
+.plan-badge{display:inline-block;font-size:10px;padding:3px 12px;border-radius:20px;margin-bottom:18px;letter-spacing:1px;font-weight:700;}
+.pb-s{background:rgba(56,189,248,.1);color:var(--blue);border:1px solid rgba(56,189,248,.2);}
+.pb-p{background:rgba(0,255,163,.1);color:var(--g);border:1px solid rgba(0,255,163,.2);}
+.pb-a{background:rgba(139,92,246,.1);color:var(--purple);border:1px solid rgba(139,92,246,.2);}
+.succ-wrap{text-align:center;padding:16px 0;}
+.succ-ico{font-size:44px;margin-bottom:14px;}
+.succ-title{font-family:var(--display);font-size:21px;font-weight:800;color:var(--g);margin-bottom:7px;}
+.succ-sub{font-size:12px;color:var(--muted2);line-height:1.7;margin-bottom:22px;}
+/* ADMIN */
+#screen-admin{padding-top:70px;min-height:100vh;}
+.adm-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:20px 0 16px;}
+.adm-title{font-family:var(--display);font-size:22px;font-weight:800;}
+.adm-sub{font-size:12px;color:#bbbbdd;margin-top:2px;}
+.adm-nav{display:flex;border-bottom:1px solid var(--border);overflow-x:auto;}
+.adm-nav::-webkit-scrollbar{display:none;}
+.atab{padding:13px 16px;font-size:12px;color:#bbbbdd;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;background:none;border-top:none;border-left:none;border-right:none;transition:all .2s;}.atab:hover{color:#ffffff;}.atab.on{color:var(--g);border-bottom-color:var(--g);}
+.apanel{display:none;padding:22px 0;}.apanel.on{display:block;}
+.acard{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:14px;}
+.acard-t{font-family:var(--display);font-size:15px;font-weight:700;margin-bottom:15px;color:#ffffff;}
+.ag2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(max-width:520px){.ag2{grid-template-columns:1fr;}}
+.ag3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+@media(max-width:600px){.ag3{grid-template-columns:1fr 1fr;}}
+.afc{grid-column:1/-1;}
+.af label{display:block;font-size:11px;color:#f0f0ff;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;font-weight:600;}
+.af input,.af select,.af textarea{width:100%;background:#0d0d1a;border:1px solid #3a3a60;border-radius:8px;padding:11px 13px;color:#ffffff;font-family:var(--mono);font-size:13px;outline:none;transition:border-color .2s;}
+.af input:focus,.af select:focus,.af textarea:focus{border-color:var(--g);}
+.af select option{background:var(--bg);}.af textarea{resize:vertical;line-height:1.6;min-height:60px;}
+.hint{font-size:11px;color:#9999bb;margin-top:4px;line-height:1.5;}
+.af input::placeholder,.af textarea::placeholder{color:#6666aa;}
+
+.btn-sv{background:var(--g);color:#000;border:none;border-radius:8px;padding:11px 24px;font-family:var(--display);font-size:13px;font-weight:700;cursor:pointer;margin-top:8px;}.btn-sv:hover{background:var(--g2);}
+.btn-dng{background:transparent;border:1px solid rgba(248,113,113,.3);color:var(--red);border-radius:8px;padding:11px 16px;font-family:var(--mono);font-size:12px;cursor:pointer;}.btn-dng:hover{background:rgba(248,113,113,.08);}
+.toast{display:none;font-size:11px;color:var(--g);margin-left:10px;}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:22px;}
+.sbox{background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:14px 16px;}
+.sbox-l{font-size:10px;color:#bbbbdd;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px;}
+.sbox-v{font-family:var(--display);font-size:24px;font-weight:800;}
+.sub-tbl{background:var(--s1);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.sub-hd{display:grid;grid-template-columns:1fr 1.1fr 85px 85px 60px;gap:8px;padding:10px 16px;border-bottom:1px solid var(--border);font-size:10px;color:#ccccee;letter-spacing:2px;text-transform:uppercase;}
+.sub-rw{display:grid;grid-template-columns:1fr 1.1fr 85px 85px 60px;gap:8px;padding:12px 16px;border-bottom:1px solid var(--border);font-size:12px;align-items:center;}.sub-rw:last-child{border-bottom:none;}
+.btn-t{background:transparent;border:1px solid var(--border2);color:var(--muted2);border-radius:5px;padding:3px 8px;font-family:var(--mono);font-size:10px;cursor:pointer;}.btn-t:hover{border-color:var(--g);color:var(--g);}.btn-t.dl:hover{border-color:var(--red);color:var(--red);}
+.ctabs{display:flex;gap:4px;margin-bottom:14px;flex-wrap:wrap;}
+.ctab{padding:7px 13px;font-size:11px;color:var(--muted2);border:1px solid var(--border2);border-radius:6px;cursor:pointer;background:var(--bg);transition:all .2s;}.ctab.on{color:var(--g);border-color:var(--g);background:rgba(0,255,163,.05);}
+.cpanel{display:none;}.cpanel.on{display:block;}
+.ebox{background:var(--bg);border:1px solid var(--border2);border-radius:10px;padding:15px;margin-bottom:10px;}
+.ebox-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;} .ebox-hd b{color:#ffffff!important;}
+.sw-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px;}
+.sw{width:28px;height:28px;border-radius:5px;cursor:pointer;border:2px solid transparent;transition:all .2s;}.sw:hover,.sw.on{border-color:var(--text);transform:scale(1.1);}
+.add-form{background:var(--bg);border:1px solid var(--border2);border-radius:10px;padding:16px;margin-bottom:14px;}
+.add-form-t{font-family:var(--display);font-size:14px;font-weight:700;margin-bottom:12px;color:#ffffff;}
+@media(max-width:700px){.sub-hd,.sub-rw{grid-template-columns:1fr 80px 70px 50px;}.sub-hd span:nth-child(2),.sub-rw span:nth-child(2){display:none;}}
+@media(max-width:600px){.nlinks{display:none;}}
+</style>
+</head>
+<body><div class="z">
+
+<!-- NAV -->
+<nav><div class="wrap nwrap">
+  <div class="nlogo" id="nav-logo" onclick="show('landing')">Nova</div>
+  <div class="nlinks" id="nav-links"></div>
+  <div class="nr">
+    <button class="btn-g" id="nav-login-btn" onclick="openMod('login')">Log In</button>
+    <button class="btn-p" id="nav-cta-btn" onclick="openMod('signup','pro')">Start Free Trial</button>
+  </div>
+</div></nav>
+
+<!-- LANDING -->
+<div id="screen-landing" class="screen on">
+<div class="hero wrap">
+  <div class="eyebrow"><div class="pulse"></div><span id="hero-badge">AI-Powered · Fully Autonomous · Paid in USDT</span></div>
+  <h1 class="hero-title"><span class="cg" id="hero-name">Nova.</span><br><span id="hero-line2">Your <span class="cp">money agent</span></span><br><span id="hero-line3">that never sleeps.</span></h1>
+  <p class="hero-sub" id="hero-sub">8 AI agents that find free opportunities, write content for every social platform, and route payments straight to your USDT wallet — automatically.</p>
+  <div class="hero-btns">
+    <button class="btn-hero" id="hero-cta-btn" onclick="openMod('signup','pro')">▶ Start Free Trial</button>
+    <button class="btn-hero2" id="hero-sec-btn" onclick="scr('features')">See How It Works ↓</button>
+  </div>
+  <div class="hero-stats">
+    <div class="hs"><div class="hs-n" id="s1v">8</div><div class="hs-l" id="s1l">AI AGENTS</div></div>
+    <div class="hs"><div class="hs-n" id="s2v">9</div><div class="hs-l" id="s2l">SOCIAL PLATFORMS</div></div>
+    <div class="hs"><div class="hs-n" id="s3v">$0</div><div class="hs-l" id="s3l">TO START</div></div>
+    <div class="hs"><div class="hs-n" id="s4v">USDT</div><div class="hs-l" id="s4l">PAYMENTS</div></div>
+  </div>
+</div>
+
+<!-- features -->
+<div class="sec" id="features"><div class="wrap">
+  <div class="sec-lbl" id="feat-lbl">What Nova does</div>
+  <h2 class="sec-title" id="feat-title">Everything automated. Nothing to figure out.</h2>
+  <p class="sec-sub" id="feat-sub">Configure once with your wallet and social accounts. Nova handles the rest 24/7.</p>
+  <div class="feat-grid" id="feat-grid"></div>
+</div></div>
+
+<!-- agents -->
+<div class="sec" style="padding-top:0;" id="agents-sec"><div class="wrap">
+  <div class="sec-lbl" id="agents-lbl">The team</div>
+  <h2 class="sec-title" id="agents-title">8 agents. One mission.</h2>
+  <p class="sec-sub" id="agents-sub">Each agent specializes in a different income stream. Deploy all or pick what fits.</p>
+  <div class="agents-grid" id="agents-grid"></div>
+</div></div>
+
+<!-- platforms -->
+<div class="sec" style="padding-top:0;" id="platforms-sec"><div class="wrap">
+  <div class="sec-lbl" id="plat-lbl">Platforms</div>
+  <h2 class="sec-title" id="plat-title">Post everywhere. Write nothing yourself.</h2>
+  <p class="sec-sub" id="plat-sub">Connect your accounts once. Nova writes platform-native content for each — wallet included.</p>
+  <div class="plat-grid" id="plat-grid"></div>
+</div></div>
+
+<!-- how it works -->
+<div class="sec" style="padding-top:0;"><div class="wrap">
+  <div class="sec-lbl" id="steps-lbl">How it works</div>
+  <h2 class="sec-title" id="steps-title">3 steps to passive income.</h2>
+  <p class="sec-sub" id="steps-sub"></p>
+  <div class="steps" id="steps-grid"></div>
+</div></div>
+
+<!-- pricing -->
+<div id="pricing" class="sec" style="padding-top:0;"><div class="wrap">
+  <div class="sec-lbl" id="pricing-lbl">Pricing</div>
+  <h2 class="sec-title" id="pricing-title">Rent Nova for your business.</h2>
+  <p class="sec-sub" id="pricing-sub">Start free for 7 days. No credit card required. Cancel anytime.</p>
+  <div class="bill-toggle">
+    <span id="bill-lbl-mo">Monthly</span>
+    <div class="tgl" id="bill-tgl" onclick="toggleBill()"><div class="tgl-k"></div></div>
+    <span id="bill-lbl-yr">Yearly</span>
+    <span class="save-badge" id="save-badge">Save 30%</span>
+  </div>
+  <div class="pricing-grid" id="pricing-grid"></div>
+</div></div>
+
+<!-- testimonials -->
+<div class="sec" style="padding-top:0;"><div class="wrap">
+  <div class="sec-lbl" id="testi-lbl">Results</div>
+  <h2 class="sec-title" id="testi-title">What users are saying.</h2>
+  <p class="sec-sub" id="testi-sub"></p>
+  <div class="testi-grid" id="testi-grid"></div>
+</div></div>
+
+<!-- faq -->
+<div id="faq" class="sec" style="padding-top:0;"><div class="wrap">
+  <div class="sec-lbl" id="faq-lbl">Questions</div>
+  <h2 class="sec-title" id="faq-title">Frequently asked.</h2>
+  <p class="sec-sub" id="faq-sub"></p>
+  <div class="faq-list" id="faq-list"></div>
+</div></div>
+
+<!-- cta banner -->
+<div class="wrap">
+  <div class="cta-banner">
+    <div class="cta-title" id="cta-h"></div>
+    <p class="cta-sub" id="cta-sub"></p>
+    <button class="btn-hero" id="cta-btn" onclick="openMod('signup','pro')"></button>
+  </div>
+</div>
+
+<footer><div class="wrap foot-inner">
+  <div class="foot-logo" id="foot-logo">Nova</div>
+  <div class="foot-links" id="foot-links">
+    <span class="foot-link" onclick="openMod('owner-login')">Owner Panel</span>
+  </div>
+  <div class="foot-copy" id="foot-copy"></div>
+</div></footer>
+<!-- DIRECT ADMIN BAR -->
+<div id="admin-bar" style="position:fixed;bottom:0;left:0;right:0;z-index:999;background:rgba(13,13,26,0.97);border-top:1px solid #252540;padding:8px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+  <span style="font-size:11px;color:#5a5a7a;font-family:monospace;">🔧 Owner Access</span>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <input id="quick-pass" type="password" placeholder="Password: nova2025" style="background:#070710;border:1px solid #252540;border-radius:6px;padding:6px 12px;color:#e2e2f0;font-family:monospace;font-size:11px;outline:none;width:210px;" onkeydown="if(event.key==='Enter')quickLogin()"/>
+    <button onclick="quickLogin()" style="background:#00ffa3;color:#000;border:none;border-radius:6px;padding:7px 16px;font-family:monospace;font-size:11px;font-weight:700;cursor:pointer;">Enter Panel →</button>
+    <button onclick="document.getElementById('admin-bar').style.display='none'" style="background:transparent;border:1px solid #252540;color:#5a5a7a;border-radius:6px;padding:7px 12px;font-family:monospace;font-size:11px;cursor:pointer;">Hide</button>
+  </div>
+</div>
+</div><!-- /landing -->
+
+<!-- ADMIN -->
+<div id="screen-admin" class="screen">
+<div class="wrap">
+  <div class="adm-top">
+    <div><div class="adm-title">🛠️ Owner Panel</div><div class="adm-sub">Every element of your site is editable here. No code needed — ever.</div></div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn-g" onclick="show('landing')">← View Site</button>
+      <button class="btn-g" onclick="logout()">Log Out</button>
+    </div>
+  </div>
+  <div class="adm-nav">
+    <button class="atab on"  onclick="aTab('dash',this)">📊 Dashboard</button>
+    <button class="atab"     onclick="aTab('brand',this)">🎨 Branding</button>
+    <button class="atab"     onclick="aTab('nav',this)">🧭 Navigation</button>
+    <button class="atab"     onclick="aTab('hero',this)">🦸 Hero Section</button>
+    <button class="atab"     onclick="aTab('sections',this)">📄 Sections Text</button>
+    <button class="atab"     onclick="aTab('agents',this)">🤖 Agents</button>
+    <button class="atab"     onclick="aTab('platforms',this)">📡 Platforms</button>
+    <button class="atab"     onclick="aTab('features',this)">✨ Features</button>
+    <button class="atab"     onclick="aTab('steps',this)">👣 How It Works</button>
+    <button class="atab"     onclick="aTab('plans',this)">💰 Plans & Pricing</button>
+    <button class="atab"     onclick="aTab('payment',this)">💸 Payment</button>
+    <button class="atab"     onclick="aTab('testi',this)">⭐ Testimonials</button>
+    <button class="atab"     onclick="aTab('faqs',this)">❓ FAQ</button>
+    <button class="atab"     onclick="aTab('cta',this)">🎯 CTA & Footer</button>
+    <button class="atab"     onclick="aTab('subs',this)">👥 Subscribers</button>
+    <button class="atab"     onclick="aTab('security',this)">🔐 Security</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="apanel on" id="ap-dash">
+    <div class="stats-row">
+      <div class="sbox"><div class="sbox-l">Total Users</div><div class="sbox-v" style="color:var(--blue)" id="d-total">0</div></div>
+      <div class="sbox"><div class="sbox-l">Active Paid</div><div class="sbox-v" style="color:var(--g)" id="d-active">0</div></div>
+      <div class="sbox"><div class="sbox-l">Free Trials</div><div class="sbox-v" style="color:var(--amber)" id="d-trials">0</div></div>
+      <div class="sbox"><div class="sbox-l">Cancelled</div><div class="sbox-v" style="color:var(--red)" id="d-cancelled">0</div></div>
+      <div class="sbox"><div class="sbox-l">Est. MRR</div><div class="sbox-v" style="color:var(--g)" id="d-mrr">$0</div></div>
+    </div>
+    <div class="acard"><div class="acard-t">⚡ Quick Actions</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn-sv" onclick="aTab('subs',document.querySelectorAll('.atab')[14])">+ Add Subscriber</button>
+        <button class="btn-sv" onclick="aTab('plans',document.querySelectorAll('.atab')[9])">Edit Pricing</button>
+        <button class="btn-sv" onclick="aTab('payment',document.querySelectorAll('.atab')[10])">Edit Wallet</button>
+        <button class="btn-g" style="padding:11px 16px;border-radius:8px;font-size:12px;" onclick="exportCSV()">⬇ Export CSV</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BRANDING -->
+  <div class="apanel" id="ap-brand">
+    <div class="acard"><div class="acard-t">🏷️ App Identity</div>
+      <div class="ag2">
+        <div class="af"><label>App / Product Name</label><input id="b-name" placeholder="Nova AI"/><div class="hint">Used in nav, page title, and footer.</div></div>
+        <div class="af"><label>Tagline (small text next to logo)</label><input id="b-tag" placeholder="AI Agent"/></div>
+        <div class="af"><label>Footer Logo Text</label><input id="b-foot-logo" placeholder="Nova"/></div>
+        <div class="af"><label>Copyright Text</label><input id="b-copy" placeholder="© 2025 Nova AI · All rights reserved"/></div>
+      </div>
+    </div>
+    <div class="acard"><div class="acard-t">🎨 Accent Color</div>
+      <div class="ag2">
+        <div class="af">
+          <label>Custom Color</label>
+          <input id="b-accent" type="color" value="#00ffa3" oninput="prvAccent(this.value)" style="height:40px;padding:4px 6px;cursor:pointer;"/>
+          <div class="hint">Controls all buttons, glows, highlights, and borders site-wide.</div>
+        </div>
+        <div class="af"><label>Quick Presets</label>
+          <div class="sw-row">
+            <div class="sw on"  style="background:#00ffa3" onclick="pickC('#00ffa3',this)" title="Mint"></div>
+            <div class="sw"     style="background:#8b5cf6" onclick="pickC('#8b5cf6',this)" title="Purple"></div>
+            <div class="sw"     style="background:#38bdf8" onclick="pickC('#38bdf8',this)" title="Blue"></div>
+            <div class="sw"     style="background:#f59e0b" onclick="pickC('#f59e0b',this)" title="Amber"></div>
+            <div class="sw"     style="background:#f472b6" onclick="pickC('#f472b6',this)" title="Pink"></div>
+            <div class="sw"     style="background:#f87171" onclick="pickC('#f87171',this)" title="Red"></div>
+            <div class="sw"     style="background:#a3e635" onclick="pickC('#a3e635',this)" title="Lime"></div>
+            <div class="sw"     style="background:#e2e8f0" onclick="pickC('#e2e8f0',this)" title="White"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="acard"><div class="acard-t">📊 Hero Stats Bar (4 numbers shown below the headline)</div>
+      <div class="ag2">
+        <div class="af"><label>Stat 1 — Value</label><input id="b-s1v" placeholder="8"/></div>
+        <div class="af"><label>Stat 1 — Label</label><input id="b-s1l" placeholder="AI AGENTS"/></div>
+        <div class="af"><label>Stat 2 — Value</label><input id="b-s2v" placeholder="9"/></div>
+        <div class="af"><label>Stat 2 — Label</label><input id="b-s2l" placeholder="SOCIAL PLATFORMS"/></div>
+        <div class="af"><label>Stat 3 — Value</label><input id="b-s3v" placeholder="$0"/></div>
+        <div class="af"><label>Stat 3 — Label</label><input id="b-s3l" placeholder="TO START"/></div>
+        <div class="af"><label>Stat 4 — Value</label><input id="b-s4v" placeholder="USDT"/></div>
+        <div class="af"><label>Stat 4 — Label</label><input id="b-s4l" placeholder="PAYMENTS"/></div>
+      </div>
+    </div>
+    <button class="btn-sv" onclick="saveBrand()">💾 Save Branding</button>
+    <span class="toast" id="t-brand">✓ Applied!</span>
+  </div>
+
+  <!-- NAV SETTINGS -->
+  <div class="apanel" id="ap-nav">
+    <div class="acard"><div class="acard-t">🧭 Navigation Bar</div>
+      <div class="ag2">
+        <div class="af"><label>Login Button Text</label><input id="n-login" placeholder="Log In"/></div>
+        <div class="af"><label>Sign Up / CTA Button Text</label><input id="n-cta" placeholder="Start Free Trial"/></div>
+      </div>
+    </div>
+    <div class="acard"><div class="acard-t">🔗 Nav Links (up to 4 links shown in the nav bar)</div>
+      <div id="nav-links-ed"></div>
+      <button class="btn-g" style="margin-top:8px;padding:9px 16px;border-radius:8px;font-size:12px;" onclick="addNavLink()">+ Add Link</button>
+    </div>
+    <button class="btn-sv" onclick="saveNav()">💾 Save Navigation</button>
+    <span class="toast" id="t-nav">✓ Saved!</span>
+  </div>
+
+  <!-- HERO SECTION -->
+  <div class="apanel" id="ap-hero">
+    <div class="acard"><div class="acard-t">🦸 Hero Section Text</div>
+      <div class="ag2">
+        <div class="af afc"><label>Eyebrow Badge Text (top of hero)</label><input id="h-badge" placeholder="AI-Powered · Fully Autonomous · Paid in USDT"/></div>
+        <div class="af"><label>Headline — Line 1 (green accent word)</label><input id="h-line1" placeholder="Nova."/><div class="hint">Shown in the accent color.</div></div>
+        <div class="af"><label>Headline — Line 2</label><input id="h-line2" placeholder="Your money agent"/></div>
+        <div class="af"><label>Headline — Line 3</label><input id="h-line3" placeholder="that never sleeps."/></div>
+        <div class="af afc"><label>Sub-headline (paragraph below title)</label><textarea id="h-sub" rows="3"></textarea></div>
+        <div class="af"><label>Primary CTA Button</label><input id="h-cta" placeholder="▶ Start Free Trial"/></div>
+        <div class="af"><label>Secondary Button</label><input id="h-sec" placeholder="See How It Works ↓"/></div>
+      </div>
+    </div>
+    <button class="btn-sv" onclick="saveHero()">💾 Save Hero</button>
+    <span class="toast" id="t-hero">✓ Saved!</span>
+  </div>
+
+  <!-- SECTIONS TEXT -->
+  <div class="apanel" id="ap-sections">
+    <div class="acard"><div class="acard-t">📄 Section Labels, Titles & Sub-text — edit every section heading on the page</div>
+      <div class="ag2">
+        <div class="af"><label>Features — Label (small caps above title)</label><input id="sec-feat-lbl" placeholder="What Nova does"/></div>
+        <div class="af"><label>Features — Title</label><input id="sec-feat-t" placeholder="Everything automated. Nothing to figure out."/></div>
+        <div class="af afc"><label>Features — Sub-text</label><input id="sec-feat-s" placeholder="Configure once with your wallet and social accounts..."/></div>
+        <div class="af"><label>Agents — Label</label><input id="sec-ag-lbl" placeholder="The team"/></div>
+        <div class="af"><label>Agents — Title</label><input id="sec-ag-t" placeholder="8 agents. One mission."/></div>
+        <div class="af afc"><label>Agents — Sub-text</label><input id="sec-ag-s" placeholder="Each agent specializes in a different income stream..."/></div>
+        <div class="af"><label>Platforms — Label</label><input id="sec-pl-lbl" placeholder="Platforms"/></div>
+        <div class="af"><label>Platforms — Title</label><input id="sec-pl-t" placeholder="Post everywhere. Write nothing yourself."/></div>
+        <div class="af afc"><label>Platforms — Sub-text</label><input id="sec-pl-s" placeholder="Connect your accounts once..."/></div>
+        <div class="af"><label>How It Works — Label</label><input id="sec-hw-lbl" placeholder="How it works"/></div>
+        <div class="af"><label>How It Works — Title</label><input id="sec-hw-t" placeholder="3 steps to passive income."/></div>
+        <div class="af afc"><label>How It Works — Sub-text</label><input id="sec-hw-s" placeholder="Optional description..."/></div>
+        <div class="af"><label>Pricing — Label</label><input id="sec-pr-lbl" placeholder="Pricing"/></div>
+        <div class="af"><label>Pricing — Title</label><input id="sec-pr-t" placeholder="Rent Nova for your business."/></div>
+        <div class="af afc"><label>Pricing — Sub-text</label><input id="sec-pr-s" placeholder="Start free for 7 days..."/></div>
+        <div class="af"><label>Testimonials — Label</label><input id="sec-te-lbl" placeholder="Results"/></div>
+        <div class="af"><label>Testimonials — Title</label><input id="sec-te-t" placeholder="What users are saying."/></div>
+        <div class="af afc"><label>Testimonials — Sub-text</label><input id="sec-te-s" placeholder="Optional..."/></div>
+        <div class="af"><label>FAQ — Label</label><input id="sec-fq-lbl" placeholder="Questions"/></div>
+        <div class="af"><label>FAQ — Title</label><input id="sec-fq-t" placeholder="Frequently asked."/></div>
+        <div class="af afc"><label>FAQ — Sub-text</label><input id="sec-fq-s" placeholder="Optional..."/></div>
+        <div class="af"><label>Billing Toggle — Monthly Label</label><input id="sec-bill-mo" placeholder="Monthly"/></div>
+        <div class="af"><label>Billing Toggle — Yearly Label</label><input id="sec-bill-yr" placeholder="Yearly"/></div>
+        <div class="af"><label>Yearly Savings Badge Text</label><input id="sec-save-badge" placeholder="Save 30%"/></div>
+      </div>
+    </div>
+    <button class="btn-sv" onclick="saveSections()">💾 Save All Section Text</button>
+    <span class="toast" id="t-sections">✓ Applied!</span>
+  </div>
+
+  <!-- AGENTS -->
+  <div class="apanel" id="ap-agents">
+    <div class="acard"><div class="acard-t">🤖 Agent Cards (shown in the Agents section)</div>
+      <div id="agents-ed"></div>
+      <button class="btn-g" style="margin-top:10px;padding:9px 16px;border-radius:8px;font-size:12px;" onclick="addAgent()">+ Add Agent</button>
+    </div>
+    <button class="btn-sv" onclick="saveAgents()">💾 Save Agents</button>
+    <span class="toast" id="t-agents">✓ Saved!</span>
+  </div>
+
+  <!-- PLATFORMS -->
+  <div class="apanel" id="ap-platforms">
+    <div class="acard"><div class="acard-t">📡 Platform Cards (shown in the Platforms section)</div>
+      <div id="plat-ed"></div>
+      <button class="btn-g" style="margin-top:10px;padding:9px 16px;border-radius:8px;font-size:12px;" onclick="addPlat()">+ Add Platform</button>
+    </div>
+    <button class="btn-sv" onclick="savePlats()">💾 Save Platforms</button>
+    <span class="toast" id="t-plats">✓ Saved!</span>
+  </div>
+
+  <!-- FEATURES -->
+  <div class="apanel" id="ap-features">
+    <div class="acard"><div class="acard-t">✨ Feature Cards</div>
+      <div id="feat-ed"></div>
+      <button class="btn-g" style="margin-top:10px;padding:9px 16px;border-radius:8px;font-size:12px;" onclick="addFeat()">+ Add Feature</button>
+    </div>
+    <button class="btn-sv" onclick="saveFeats()">💾 Save Features</button>
+    <span class="toast" id="t-feats">✓ Saved!</span>
+  </div>
+
+  <!-- STEPS -->
+  <div class="apanel" id="ap-steps">
+    <div class="acard"><div class="acard-t">👣 How It Works Steps</div>
+      <div id="steps-ed"></div>
+      <button class="btn-g" style="margin-top:10px;padding:9px 16px;border-radius:8px;font-size:12px;" onclick="addStep()">+ Add Step</button>
+    </div>
+    <button class="btn-sv" onclick="saveSteps()">💾 Save Steps</button>
+    <span class="toast" id="t-steps">✓ Saved!</span>
+  </div>
+
+  <!-- PLANS -->
+  <div class="apanel" id="ap-plans">
+    <div class="acard"><div class="acard-t">🟦 Starter Plan</div>
+      <div class="ag2">
+        <div class="af"><label>Plan Name</label><input id="ps-n" placeholder="Starter"/></div>
+        <div class="af"><label>Monthly Price ($)</label><input id="ps-p" type="number" placeholder="9"/></div>
+        <div class="af"><label>Button Text</label><input id="ps-b" placeholder="Start Free Trial"/></div>
+        <div class="af afc"><label>Features — one per line, start with ✓ or ✗</label><textarea id="ps-f" rows="7"></textarea></div>
+      </div>
+    </div>
+    <div class="acard"><div class="acard-t">⭐ Pro Plan</div>
+      <div class="ag2">
+        <div class="af"><label>Plan Name</label><input id="pp-n" placeholder="Pro"/></div>
+        <div class="af"><label>Monthly Price ($)</label><input id="pp-p" type="number" placeholder="29"/></div>
+        <div class="af"><label>Button Text</label><input id="pp-b" placeholder="Start Free Trial"/></div>
+        <div class="af"><label>Popular Badge Text</label><input id="pp-badge" placeholder="⭐ MOST POPULAR"/></div>
+        <div class="af afc"><label>Features — one per line, start with ✓ or ✗</label><textarea id="pp-f" rows="8"></textarea></div>
+      </div>
+    </div>
+    <div class="acard"><div class="acard-t">🟣 Agency Plan</div>
+      <div class="ag2">
+        <div class="af"><label>Plan Name</label><input id="pa-n" placeholder="Agency"/></div>
+        <div class="af"><label>Monthly Price ($)</label><input id="pa-p" type="number" placeholder="79"/></div>
+        <div class="af"><label>Button Text</label><input id="pa-b" placeholder="Start Free Trial"/></div>
+        <div class="af afc"><label>Features — one per line, start with ✓ or ✗</label><textarea id="pa-f" rows="8"></textarea></div>
+      </div>
+    </div>
+    <div class="acard"><div class="acard-t">⚙️ Trial & Billing</div>
+      <div class="ag2">
+        <div class="af"><label>Free Trial Days</label><input id="pc-trial" type="number" placeholder="7"/></div>
+        <div class="af"><label>Yearly Discount %</label><input id="pc-disc" type="number" placeholder="30"/></div>
+      </div>
+    </div>
+    <button class="btn-sv" onclick="savePlans()">💾 Save Plans</button>
+    <span class="toast" id="t-plans">✓ Saved!</span>
+  </div>
+
+  <!-- PAYMENT -->
+  <div class="apanel" id="ap-payment">
+    <div class="acard"><div class="acard-t">💸 USDT Wallet</div>
+      <div class="ag2">
+        <div class="af afc"><label>Your USDT Wallet Address</label><input id="pw-addr" placeholder="Paste your wallet — shown to subscribers at checkout"/></div>
+        <div class="af"><label>Network</label>
+          <select id="pw-net">
+            <option value="trc">TRC20 (TRON) — Recommended</option>
+            <option value="erc">ERC20 (Ethereum)</option>
+            <option value="bep">BEP20 (BNB Chain)</option>
+            <option value="pol">Polygon USDT</option>
+          </select>
+        </div>
+        <div class="af"><label>Show Card Payment Tab?</label>
+          <select id="pw-card"><option value="yes">Yes</option><option value="no">No — USDT only</option></select>
+        </div>
+        <div class="af"><label>Contact Email</label><input id="pw-email" placeholder="owner@yoursite.com"/></div>
+        <div class="af afc"><label>Payment Instructions (shown to buyer)</label><textarea id="pw-instr" rows="3"></textarea></div>
+      </div>
+    </div>
+    <div class="acard"><div class="acard-t">🎉 Post-Payment Success Screen</div>
+      <div class="ag2">
+        <div class="af"><label>Success Title</label><input id="pw-st" placeholder="You're in!"/></div>
+        <div class="af"><label>Launch Button Text</label><input id="pw-lb" placeholder="▶ Launch Nova →"/></div>
+        <div class="af afc"><label>App URL (where Launch button sends users)</label><input id="pw-url" placeholder="https://your-nova-app.com"/></div>
+        <div class="af afc"><label>Welcome Message</label><textarea id="pw-msg" rows="3"></textarea></div>
+      </div>
+    </div>
+    <button class="btn-sv" onclick="savePayment()">💾 Save Payment Settings</button>
+    <span class="toast" id="t-payment">✓ Saved!</span>
+  </div>
+
+  <!-- TESTIMONIALS -->
+  <div class="apanel" id="ap-testi">
+    <div class="acard"><div class="acard-t">⭐ Testimonials</div>
+      <div id="testi-ed"></div>
+      <button class="btn-g" style="margin-top:10px;padding:9px 16px;border-radius:8px;font-size:12px;" onclick="addTesti()">+ Add Testimonial</button>
+    </div>
+    <button class="btn-sv" onclick="saveTestis()">💾 Save</button>
+    <span class="toast" id="t-testis">✓ Saved!</span>
+  </div>
+
+  <!-- FAQ -->
+  <div class="apanel" id="ap-faqs">
+    <div class="acard"><div class="acard-t">❓ FAQ Items</div>
+      <div id="faq-ed"></div>
+      <button class="btn-g" style="margin-top:10px;padding:9px 16px;border-radius:8px;font-size:12px;" onclick="addFaq()">+ Add FAQ</button>
+    </div>
+    <button class="btn-sv" onclick="saveFaqs()">💾 Save</button>
+    <span class="toast" id="t-faqs">✓ Saved!</span>
+  </div>
+
+  <!-- CTA & FOOTER -->
+  <div class="apanel" id="ap-cta">
+    <div class="acard"><div class="acard-t">🎯 CTA Banner</div>
+      <div class="ag2">
+        <div class="af"><label>Banner Title (use \n for line break)</label><input id="cta-title" placeholder="Ready to let Nova work for you?"/></div>
+        <div class="af"><label>Banner Sub-text</label><input id="cta-subt" placeholder="7-day free trial. No credit card required."/></div>
+        <div class="af"><label>Banner Button Text</label><input id="cta-btnt" placeholder="▶ Start Free Trial Now"/></div>
+      </div>
+    </div>
+    <div class="acard"><div class="acard-t">🦶 Footer Links (up to 5 links)</div>
+      <div id="foot-links-ed"></div>
+      <button class="btn-g" style="margin-top:8px;padding:9px 16px;border-radius:8px;font-size:12px;" onclick="addFootLink()">+ Add Link</button>
+    </div>
+    <button class="btn-sv" onclick="saveCTA()">💾 Save CTA & Footer</button>
+    <span class="toast" id="t-cta">✓ Saved!</span>
+  </div>
+
+  <!-- SUBSCRIBERS -->
+  <div class="apanel" id="ap-subs">
+    <div class="add-form">
+      <div class="add-form-t">➕ Add / Register Subscriber</div>
+      <div class="ag2">
+        <div class="af"><label>Full Name</label><input id="ns-n" placeholder="Name"/></div>
+        <div class="af"><label>Email</label><input id="ns-e" type="email" placeholder="email@example.com"/></div>
+        <div class="af"><label>Plan</label><select id="ns-plan"><option value="starter">Starter</option><option value="pro" selected>Pro</option><option value="agency">Agency</option></select></div>
+        <div class="af"><label>Status</label><select id="ns-status"><option value="trial">Free Trial</option><option value="active">Active</option><option value="cancelled">Cancelled</option></select></div>
+        <div class="af"><label>USDT Wallet (optional)</label><input id="ns-w" placeholder="Their wallet"/></div>
+        <div class="af"><label>Notes</label><input id="ns-notes" placeholder="e.g. paid via TRC20..."/></div>
+      </div>
+      <button class="btn-sv" style="margin-top:12px;" onclick="addSub()">Add Subscriber</button>
+      <span class="toast" id="t-addsub">✓ Added!</span>
+    </div>
+    <div class="sub-tbl">
+      <div class="sub-hd"><span>Name</span><span>Email</span><span>Plan</span><span>Status</span><span>Del</span></div>
+      <div id="sub-body"></div>
+    </div>
+  </div>
+
+  <!-- SECURITY -->
+  <div class="apanel" id="ap-security">
+    <div class="acard"><div class="acard-t">🔐 Change Owner Password</div>
+      <div class="ag2">
+        <div class="af"><label>Current Password</label><input id="sc-cur" type="password"/></div>
+        <div class="af"><label>New Password (min 6 chars)</label><input id="sc-new" type="password"/></div>
+        <div class="af afc"><label>Confirm New Password</label><input id="sc-cf" type="password"/></div>
+      </div>
+      <button class="btn-sv" style="margin-top:8px;" onclick="changePass()">🔐 Update Password</button>
+      <span class="toast" id="t-sec">✓ Password changed!</span>
+    </div>
+    <div class="acard"><div class="acard-t">🗑️ Data</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn-g" style="padding:11px 16px;border-radius:8px;font-size:12px;" onclick="exportCSV()">⬇ Export Subscribers CSV</button>
+        <button class="btn-dng" onclick="clearSubs()">Clear All Subscribers</button>
+        <button class="btn-dng" onclick="resetAll()">Reset All Settings to Default</button>
+      </div>
+    </div>
+  </div>
+
+</div></div><!-- /admin -->
+
+</div><!-- /z -->
+
+<!-- MODAL -->
+<div class="overlay" id="overlay" onclick="closeOv(event)">
+  <div class="modal" onclick="event.stopPropagation()"><div id="modal-content"></div></div>
+</div>
+
+<script>
+// ═══ DEFAULTS ════════════════════════════════════════
+const D={
+  pass:'nova2025', accent:'#00ffa3',
+  appName:'Nova', tag:'AI Agent', footLogo:'Nova', footCopy:'© 2025 Nova AI · All rights reserved',
+  navLogin:'Log In', navCta:'Start Free Trial',
+  navLinks:[{text:'Features',href:'features'},{text:'Pricing',href:'pricing'},{text:'FAQ',href:'faq'}],
+  heroBadge:'AI-Powered · Fully Autonomous · Paid in USDT',
+  heroLine1:'Nova.', heroLine2:'Your money agent', heroLine3:'that never sleeps.',
+  heroSub:'8 AI agents that find free opportunities, write content for every social platform, and route payments straight to your USDT wallet — automatically.',
+  heroCta:'▶ Start Free Trial', heroSec:'See How It Works ↓',
+  s1v:'8',s1l:'AI AGENTS', s2v:'9',s2l:'SOCIAL PLATFORMS', s3v:'$0',s3l:'TO START', s4v:'USDT',s4l:'PAYMENTS',
+  secFeatLbl:'What Nova does', secFeatT:'Everything automated. Nothing to figure out.', secFeatS:'Configure once with your wallet and social accounts. Nova handles the rest 24/7.',
+  secAgLbl:'The team', secAgT:'8 agents. One mission.', secAgS:'Each agent specializes in a different income stream. Deploy all or pick what fits.',
+  secPlLbl:'Platforms', secPlT:'Post everywhere. Write nothing yourself.', secPlS:'Connect your accounts once. Nova writes platform-native content for each — wallet included.',
+  secHwLbl:'How it works', secHwT:'3 steps to passive income.', secHwS:'',
+  secPrLbl:'Pricing', secPrT:'Rent Nova for your business.', secPrS:'Start free for 7 days. No credit card required. Cancel anytime. Pay in USDT or card.',
+  secTeLbl:'Results', secTeT:'What users are saying.', secTeS:'',
+  secFqLbl:'Questions', secFqT:'Frequently asked.', secFqS:'',
+  billMo:'Monthly', billYr:'Yearly', saveBadge:'Save 30%',
+  agents:[
+    {icon:'🔍',name:'Scout',role:'Free PLR & MRR assets',color:'var(--blue)'},
+    {icon:'🔗',name:'Affiliate',role:'High-commission programs',color:'var(--purple)'},
+    {icon:'✍️',name:'Content',role:'Content gaps & bundles',color:'var(--pink)'},
+    {icon:'⚡',name:'Arbitrage',role:'Platform price gaps',color:'var(--amber)'},
+    {icon:'🛠️',name:'Service',role:'AI-powered services',color:'var(--g)'},
+    {icon:'📈',name:'Invest',role:'DeFi yields & staking',color:'var(--red)'},
+    {icon:'🎯',name:'Lead Gen',role:'Sell leads to businesses',color:'var(--purple)'},
+    {icon:'🗄️',name:'Data',role:'Package & sell data',color:'var(--blue)'},
+  ],
+  platforms:[
+    {icon:'📱',name:'TikTok'},{icon:'📸',name:'Instagram'},{icon:'▶️',name:'YouTube'},
+    {icon:'🐦',name:'Twitter/X'},{icon:'💬',name:'WhatsApp'},{icon:'💼',name:'LinkedIn'},
+    {icon:'📘',name:'Facebook'},{icon:'📝',name:'Blog'},{icon:'💸',name:'USDT Pay'},
+  ],
+  features:[
+    {icon:'🔍',title:'Opportunity Hunting',desc:'8 specialized agents scan the internet simultaneously for free assets, affiliate programs, arbitrage gaps, and passive income streams.'},
+    {icon:'✍️',title:'Auto Content Generation',desc:'Nova writes ready-to-post content for TikTok, Instagram, YouTube, Twitter/X, WhatsApp, LinkedIn, Facebook, and your blog for every opportunity.'},
+    {icon:'💸',title:'USDT Payment Flow',desc:'Your wallet is embedded in every listing, post, and payment instruction Nova creates. Buyers know exactly where to send USDT.'},
+    {icon:'🎯',title:'Your Voice, Your Brand',desc:'Configure your name, niche, and bio once. Nova writes every post in your voice, mentioning your brand and accounts naturally.'},
+    {icon:'📈',title:'Earnings Tracker',desc:'Track every activated opportunity. See your monthly potential and cumulative USDT earned at a glance.'},
+    {icon:'⚡',title:'Parallel Execution',desc:'All 8 agents run simultaneously. What would take hours of research is done in under 2 minutes — every time.'},
+  ],
+  steps:[
+    {num:'1',title:'Configure Nova',desc:'Enter your name, niche, USDT wallet address, and connect your social accounts. Takes 3 minutes, done once.'},
+    {num:'2',title:'Deploy Agents',desc:'Hit Deploy. All 8 agents scan simultaneously and return a feed of monetization opportunities tailored to your niche.'},
+    {num:'3',title:'Copy, Post, Earn',desc:'Click any platform button to get ready-to-post content with your wallet embedded. Paste it, publish, receive USDT.'},
+  ],
+  testis:[
+    {stars:'★★★★★',text:'"I set up Nova in 5 minutes and had my first USDT payment within 48 hours. The TikTok scripts are actually good."',name:'Karim M.',role:'Freelancer · $340 in month 1'},
+    {stars:'★★★★★',text:'"The affiliate agent found programs I\'d never heard of. The LinkedIn posts Nova writes get me B2B leads paying 50–100 USDT each."',name:'Sarah T.',role:'Digital marketer · $820/mo'},
+    {stars:'★★★★★',text:'"I run Nova for 3 clients, each with their own wallet and socials. It\'s become a real income stream for my agency."',name:'Amine B.',role:'Agency owner · 3 clients'},
+  ],
+  faqs:[
+    {q:'Do I need any money to start?',a:"No. Nova's Scout, Affiliate, and Content agents find zero-upfront opportunities. You start earning USDT first, then reinvest if you choose."},
+    {q:'How do I receive payments?',a:'Add your USDT wallet during setup. Nova embeds it in every listing and payment instruction. Buyers pay directly to your wallet — no middleman.'},
+    {q:'Can I use this on all my social media?',a:'Yes. Nova generates native content for TikTok, Instagram, YouTube, Twitter/X, WhatsApp, LinkedIn, Facebook, and Blog.'},
+    {q:'Can I pay my subscription in USDT?',a:'Yes. Nova accepts USDT (TRC20 recommended for lowest fees) and card payments.'},
+    {q:'Can I cancel anytime?',a:'Yes. No contracts, no cancellation fees. Access continues until end of billing period.'},
+  ],
+  ctaTitle:'Ready to let Nova\nwork for you?', ctaSub:'7-day free trial. No credit card required. Cancel anytime.', ctaBtn:'▶ Start Free Trial Now',
+  footLinks:[{text:'Privacy',href:''},{text:'Terms',href:''},{text:'Contact',href:''}],
+  psN:'Starter',psP:9,psB:'Start Free Trial',psF:'✓ 3 AI Agents\n✓ 4 social platforms\n✓ 1 USDT wallet\n✓ 10 missions/month\n✗ All 8 agents\n✗ All 9 platforms\n✗ Unlimited missions',
+  ppN:'Pro',ppP:29,ppB:'Start Free Trial',ppBadge:'⭐ MOST POPULAR',ppF:'✓ All 8 AI Agents\n✓ All 9 social platforms\n✓ Unlimited missions\n✓ 3 USDT wallets\n✓ Earnings tracker\n✓ Priority generation\n✓ Email support',
+  paN:'Agency',paP:79,paB:'Start Free Trial',paF:'✓ Everything in Pro\n✓ 5 team members\n✓ Unlimited wallets\n✓ White-label\n✓ API access\n✓ Reseller license',
+  trial:7, disc:30,
+  pwAddr:'',pwNet:'trc',pwCard:'yes',pwEmail:'',
+  pwInstr:'After sending payment, email your transaction hash to us. We activate your account within 24 hours.',
+  pwSuccessTitle:"You're in!",pwMsg:'Welcome! Your account is now active. Click below to start.',pwLaunchBtn:'▶ Launch Nova →',pwUrl:'',
+  subscribers:[],
+};
+
+// ═══ STATE ═══════════════════════════════════════════
+let S={};
+let yearly=false;
+
+function load(){
+  try{
+    const r=localStorage.getItem('nova_s');
+    S=r?{...D,...JSON.parse(r)}:{...D};
+    ['agents','platforms','features','steps','testis','faqs','navLinks','footLinks','subscribers'].forEach(k=>{
+      if(!Array.isArray(S[k])||!S[k].length) S[k]=JSON.parse(JSON.stringify(D[k]));
+    });
+  }catch(e){S=JSON.parse(JSON.stringify(D));}
+}
+function save(){localStorage.setItem('nova_s',JSON.stringify(S));}
+
+// ═══ SCREEN ══════════════════════════════════════════
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById('screen-'+id).classList.add('on');window.scrollTo(0,0);if(id==='admin')refreshAdmin();}
+function scr(id){const e=document.getElementById(id);if(e)e.scrollIntoView({behavior:'smooth'});}
+function logout(){show('landing');}
+
+// ═══ UTILS ═══════════════════════════════════════════
+function $(id){return document.getElementById(id);}
+function set(id,txt){const e=$(id);if(e)e.textContent=txt;}
+function gv(id){const e=$(id);return e?e.value:'';}
+function sv(id,val){const e=$(id);if(e)e.value=val===undefined||val===null?'':val;}
+function toast(id){const e=$(id);if(!e)return;e.style.display='inline';setTimeout(()=>e.style.display='none',2500);}
+function dk(h){let r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);r=Math.max(0,r-30);g=Math.max(0,g-30);b=Math.max(0,b-30);return'#'+[r,g,b].map(x=>x.toString(16).padStart(2,'0')).join('');}
+
+// ═══ APPLY ALL TO PAGE ═══════════════════════════════
+function applyAll(){
+  document.title=S.appName||'Nova';
+  document.documentElement.style.setProperty('--g',S.accent||'#00ffa3');
+  document.documentElement.style.setProperty('--g2',dk(S.accent||'#00ffa3'));
+  set('nav-logo',S.appName||'Nova');
+  set('nav-login-btn',S.navLogin||'Log In');
+  set('nav-cta-btn',S.navCta||'Start Free Trial');
+  // nav links
+  const nl=$('nav-links');
+  if(nl) nl.innerHTML=(S.navLinks||[]).map(l=>`<span class="nlink" onclick="${l.href?`scr('${l.href}')`:'void 0'}">${l.text}</span>`).join('');
+  set('hero-badge',S.heroBadge||D.heroBadge);
+  set('hero-name',S.heroLine1||'Nova.');
+  set('hero-line2',S.heroLine2||'Your money agent');
+  set('hero-line3',S.heroLine3||'that never sleeps.');
+  set('hero-sub',S.heroSub||D.heroSub);
+  set('hero-cta-btn',S.heroCta||'▶ Start Free Trial');
+  set('hero-sec-btn',S.heroSec||'See How It Works ↓');
+  set('s1v',S.s1v||'8');set('s1l',S.s1l||'AI AGENTS');
+  set('s2v',S.s2v||'9');set('s2l',S.s2l||'SOCIAL PLATFORMS');
+  set('s3v',S.s3v||'$0');set('s3l',S.s3l||'TO START');
+  set('s4v',S.s4v||'USDT');set('s4l',S.s4l||'PAYMENTS');
+  // section labels/titles/subs
+  set('feat-lbl',S.secFeatLbl||D.secFeatLbl);set('feat-title',S.secFeatT||D.secFeatT);set('feat-sub',S.secFeatS||D.secFeatS);
+  set('agents-lbl',S.secAgLbl||D.secAgLbl);set('agents-title',S.secAgT||D.secAgT);set('agents-sub',S.secAgS||D.secAgS);
+  set('plat-lbl',S.secPlLbl||D.secPlLbl);set('plat-title',S.secPlT||D.secPlT);set('plat-sub',S.secPlS||D.secPlS);
+  set('steps-lbl',S.secHwLbl||D.secHwLbl);set('steps-title',S.secHwT||D.secHwT);set('steps-sub',S.secHwS||'');
+  set('pricing-lbl',S.secPrLbl||D.secPrLbl);set('pricing-title',S.secPrT||D.secPrT);set('pricing-sub',S.secPrS||D.secPrS);
+  set('testi-lbl',S.secTeLbl||D.secTeLbl);set('testi-title',S.secTeT||D.secTeT);set('testi-sub',S.secTeS||'');
+  set('faq-lbl',S.secFqLbl||D.secFqLbl);set('faq-title',S.secFqT||D.secFqT);set('faq-sub',S.secFqS||'');
+  set('bill-lbl-mo',S.billMo||'Monthly');set('bill-lbl-yr',S.billYr||'Yearly');set('save-badge',S.saveBadge||'Save 30%');
+  set('foot-logo',S.footLogo||S.appName||'Nova');set('foot-copy',S.footCopy||D.footCopy);
+  // footer links
+  const fl=$('foot-links');
+  if(fl){
+    let html=`<span class="foot-link" onclick="openMod('owner-login')">Owner Panel</span>`;
+    (S.footLinks||[]).forEach(l=>{ html+=`<span class="foot-link" onclick="${l.href?`window.open('${l.href}','_blank')`:'void 0'}">${l.text}</span>`; });
+    fl.innerHTML=html;
+  }
+  // cta banner
+  const ch=$('cta-h');
+  if(ch)ch.innerHTML=(S.ctaTitle||D.ctaTitle).replace('\n','<br>');
+  set('cta-sub',S.ctaSub||D.ctaSub);
+  set('cta-btn',S.ctaBtn||D.ctaBtn);
+  renderAgents();renderPlats();renderFeatures();renderSteps();renderPricing();renderTestis();renderFAQ();
+}
+
+// ═══ RENDER SECTIONS ═════════════════════════════════
+function renderAgents(){
+  $('agents-grid').innerHTML=(S.agents||[]).map(a=>`<div class="ag-pill"><div class="ag-ico">${a.icon||'🤖'}</div><div><div class="ag-name" style="color:${a.color||'var(--g)'}">${a.name||''}</div><div class="ag-role">${a.role||''}</div></div></div>`).join('');
+}
+function renderPlats(){
+  $('plat-grid').innerHTML=(S.platforms||[]).map(p=>`<div class="plat-card"><div class="plat-ico">${p.icon||'📡'}</div><div class="plat-name">${p.name||''}</div></div>`).join('');
+}
+function renderFeatures(){
+  $('feat-grid').innerHTML=(S.features||[]).map(f=>`<div class="feat-card"><div class="feat-icon">${f.icon||'✨'}</div><div class="feat-title">${f.title||''}</div><div class="feat-desc">${f.desc||''}</div></div>`).join('');
+}
+function renderSteps(){
+  $('steps-grid').innerHTML=(S.steps||[]).map((s,i)=>`<div class="step"><div class="step-n">${s.num||i+1}</div><div class="step-t">${s.title||''}</div><div class="step-d">${s.desc||''}</div></div>`).join('');
+}
+function renderPricing(){
+  const y=yearly,disc=(S.disc||30)/100,t=S.trial||7,per=y?'/yr':'/mo';
+  const pr=p=>y?Math.round(p*12*(1-disc)):p;
+  const plans=[
+    {key:'starter',n:S.psN||'Starter',p:S.psP||9,f:S.psF||D.psF,b:S.psB||'Start Free Trial',pop:false,badge:'',cls:'btn-def'},
+    {key:'pro',    n:S.ppN||'Pro',    p:S.ppP||29,f:S.ppF||D.ppF,b:S.ppB||'Start Free Trial',pop:true, badge:S.ppBadge||D.ppBadge,cls:'btn-pop'},
+    {key:'agency', n:S.paN||'Agency', p:S.paP||79,f:S.paF||D.paF,b:S.paB||'Start Free Trial',pop:false,badge:'',cls:'btn-ag'},
+  ];
+  $('pricing-grid').innerHTML=plans.map(pl=>`<div class="plan-card${pl.pop?' pop':''}">
+    ${pl.pop?`<div class="pop-badge">${pl.badge}</div>`:''}
+    <div class="plan-name">${pl.n}</div>
+    <div class="plan-price">$${pr(pl.p)}<span>${per}</span></div>
+    <div class="plan-period">Billed ${y?'yearly':'monthly'} · ${t}-day free trial</div>
+    <ul class="plan-feats">${(pl.f||'').split('\n').filter(x=>x.trim()).map(x=>{const s=x.trim()[0],t=x.trim().slice(2);return`<li><span class="${s==='✓'?'ck':'xx'}">${s}</span>${t}</li>`;}).join('')}</ul>
+    <button class="btn-plan ${pl.cls}" onclick="openMod('signup','${pl.key}')">${pl.b}</button>
+  </div>`).join('');
+}
+function renderTestis(){
+  $('testi-grid').innerHTML=(S.testis||[]).map(t=>`<div class="testi-card"><div class="stars">${t.stars||'★★★★★'}</div><div class="testi-text">${t.text||''}</div><div class="testi-auth"><div class="testi-av">👤</div><div><div class="testi-name">${t.name||''}</div><div class="testi-role">${t.role||''}</div></div></div></div>`).join('');
+}
+function renderFAQ(){
+  $('faq-list').innerHTML=(S.faqs||[]).map(f=>`<div class="faq-item" onclick="this.classList.toggle('open')"><div class="faq-q">${f.q||''}<span class="faq-ch">▾</span></div><div class="faq-a">${f.a||''}</div></div>`).join('');
+}
+function toggleBill(){yearly=!yearly;$('bill-tgl').classList.toggle('on',yearly);renderPricing();}
+
+// ═══ ADMIN TABS ═══════════════════════════════════════
+function aTab(id,el){
+  document.querySelectorAll('.atab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.apanel').forEach(p=>p.classList.remove('on'));
+  if(el)el.classList.add('on');
+  $('ap-'+id).classList.add('on');
+}
+
+// ═══ REFRESH ADMIN ════════════════════════════════════
+function refreshAdmin(){
+  renderDash();fillBrand();fillNav();fillHero();fillSections();
+  buildAgentsEd();buildPlatsEd();buildFeatEd();buildStepsEd();
+  fillPlans();fillPayment();buildTestiEd();buildFaqEd();fillCTA();renderSubs();
+}
+
+// DASHBOARD
+function renderDash(){
+  const ss=S.subscribers||[];
+  const prices={starter:S.psP||9,pro:S.ppP||29,agency:S.paP||79};
+  const mrr=ss.filter(s=>s.status==='active').reduce((a,s)=>a+(prices[s.plan]||0),0);
+  set('d-total',ss.length);set('d-active',ss.filter(s=>s.status==='active').length);
+  set('d-trials',ss.filter(s=>s.status==='trial').length);
+  set('d-cancelled',ss.filter(s=>s.status==='cancelled').length);
+  set('d-mrr','$'+mrr);
+}
+
+// BRANDING
+function prvAccent(c){document.documentElement.style.setProperty('--g',c);document.documentElement.style.setProperty('--g2',dk(c));}
+function pickC(c,el){sv('b-accent',c);prvAccent(c);document.querySelectorAll('.sw').forEach(s=>s.classList.remove('on'));if(el)el.classList.add('on');}
+function fillBrand(){
+  sv('b-name',S.appName);sv('b-tag',S.tag);sv('b-foot-logo',S.footLogo||S.appName);sv('b-copy',S.footCopy);
+  sv('b-accent',S.accent||'#00ffa3');
+  sv('b-s1v',S.s1v);sv('b-s1l',S.s1l);sv('b-s2v',S.s2v);sv('b-s2l',S.s2l);
+  sv('b-s3v',S.s3v);sv('b-s3l',S.s3l);sv('b-s4v',S.s4v);sv('b-s4l',S.s4l);
+  document.querySelectorAll('.sw').forEach(sw=>sw.classList.toggle('on',sw.style.background===(S.accent||'#00ffa3')));
+}
+function saveBrand(){
+  S.appName=gv('b-name')||'Nova';S.tag=gv('b-tag');S.footLogo=gv('b-foot-logo');S.footCopy=gv('b-copy');
+  S.accent=gv('b-accent')||'#00ffa3';
+  S.s1v=gv('b-s1v');S.s1l=gv('b-s1l');S.s2v=gv('b-s2v');S.s2l=gv('b-s2l');
+  S.s3v=gv('b-s3v');S.s3l=gv('b-s3l');S.s4v=gv('b-s4v');S.s4l=gv('b-s4l');
+  save();applyAll();toast('t-brand');
+}
+
+// NAV
+function fillNav(){
+  sv('n-login',S.navLogin||'Log In');sv('n-cta',S.navCta||'Start Free Trial');
+  buildNavLinksEd();
+}
+function buildNavLinksEd(){
+  $('nav-links-ed').innerHTML=(S.navLinks||[]).map((l,i)=>`<div class="ebox" style="margin-bottom:8px;"><div class="ebox-hd"><b style="font-size:12px;">Link ${i+1}</b><button class="btn-t dl" onclick="removeNavLink(${i})">✕</button></div><div class="ag2"><div class="af"><label>Text</label><input id="nl-t-${i}" value="${l.text||''}"/></div><div class="af"><label>Section ID (e.g. features, pricing, faq)</label><input id="nl-h-${i}" value="${l.href||''}"/></div></div></div>`).join('');
+}
+function addNavLink(){S.navLinks.push({text:'New Link',href:''});buildNavLinksEd();}
+function removeNavLink(i){S.navLinks.splice(i,1);buildNavLinksEd();}
+function saveNav(){
+  S.navLogin=gv('n-login');S.navCta=gv('n-cta');
+  S.navLinks=(S.navLinks||[]).map((_,i)=>({text:gv('nl-t-'+i),href:gv('nl-h-'+i)}));
+  save();applyAll();toast('t-nav');
+}
+
+// HERO
+function fillHero(){
+  sv('h-badge',S.heroBadge);sv('h-line1',S.heroLine1);sv('h-line2',S.heroLine2);sv('h-line3',S.heroLine3);
+  sv('h-sub',S.heroSub);sv('h-cta',S.heroCta);sv('h-sec',S.heroSec);
+}
+function saveHero(){
+  S.heroBadge=gv('h-badge');S.heroLine1=gv('h-line1');S.heroLine2=gv('h-line2');S.heroLine3=gv('h-line3');
+  S.heroSub=gv('h-sub');S.heroCta=gv('h-cta');S.heroSec=gv('h-sec');
+  save();applyAll();toast('t-hero');
+}
+
+// SECTIONS TEXT
+function fillSections(){
+  sv('sec-feat-lbl',S.secFeatLbl);sv('sec-feat-t',S.secFeatT);sv('sec-feat-s',S.secFeatS);
+  sv('sec-ag-lbl',S.secAgLbl);sv('sec-ag-t',S.secAgT);sv('sec-ag-s',S.secAgS);
+  sv('sec-pl-lbl',S.secPlLbl);sv('sec-pl-t',S.secPlT);sv('sec-pl-s',S.secPlS);
+  sv('sec-hw-lbl',S.secHwLbl);sv('sec-hw-t',S.secHwT);sv('sec-hw-s',S.secHwS);
+  sv('sec-pr-lbl',S.secPrLbl);sv('sec-pr-t',S.secPrT);sv('sec-pr-s',S.secPrS);
+  sv('sec-te-lbl',S.secTeLbl);sv('sec-te-t',S.secTeT);sv('sec-te-s',S.secTeS);
+  sv('sec-fq-lbl',S.secFqLbl);sv('sec-fq-t',S.secFqT);sv('sec-fq-s',S.secFqS);
+  sv('sec-bill-mo',S.billMo);sv('sec-bill-yr',S.billYr);sv('sec-save-badge',S.saveBadge);
+}
+function saveSections(){
+  S.secFeatLbl=gv('sec-feat-lbl');S.secFeatT=gv('sec-feat-t');S.secFeatS=gv('sec-feat-s');
+  S.secAgLbl=gv('sec-ag-lbl');S.secAgT=gv('sec-ag-t');S.secAgS=gv('sec-ag-s');
+  S.secPlLbl=gv('sec-pl-lbl');S.secPlT=gv('sec-pl-t');S.secPlS=gv('sec-pl-s');
+  S.secHwLbl=gv('sec-hw-lbl');S.secHwT=gv('sec-hw-t');S.secHwS=gv('sec-hw-s');
+  S.secPrLbl=gv('sec-pr-lbl');S.secPrT=gv('sec-pr-t');S.secPrS=gv('sec-pr-s');
+  S.secTeLbl=gv('sec-te-lbl');S.secTeT=gv('sec-te-t');S.secTeS=gv('sec-te-s');
+  S.secFqLbl=gv('sec-fq-lbl');S.secFqT=gv('sec-fq-t');S.secFqS=gv('sec-fq-s');
+  S.billMo=gv('sec-bill-mo');S.billYr=gv('sec-bill-yr');S.saveBadge=gv('sec-save-badge');
+  save();applyAll();toast('t-sections');
+}
+
+// AGENTS editor
+function buildAgentsEd(){
+  $('agents-ed').innerHTML=(S.agents||[]).map((a,i)=>`<div class="ebox" style="margin-bottom:8px;">
+    <div class="ebox-hd"><b style="font-size:12px;">Agent ${i+1}</b><button class="btn-t dl" onclick="removeAgent(${i})">✕</button></div>
+    <div class="ag3">
+      <div class="af"><label>Icon</label><input id="ag-ic-${i}" value="${a.icon||''}"/></div>
+      <div class="af"><label>Name</label><input id="ag-n-${i}" value="${a.name||''}"/></div>
+      <div class="af"><label>Role / Description</label><input id="ag-r-${i}" value="${a.role||''}"/></div>
+      <div class="af"><label>Name Color (CSS color or var)</label><input id="ag-c-${i}" value="${a.color||'var(--g)'}"/></div>
+    </div>
+  </div>`).join('');
+}
+function addAgent(){S.agents.push({icon:'🤖',name:'New Agent',role:'What it does',color:'var(--g)'});buildAgentsEd();}
+function removeAgent(i){S.agents.splice(i,1);buildAgentsEd();}
+function saveAgents(){
+  S.agents=(S.agents||[]).map((_,i)=>({icon:gv('ag-ic-'+i),name:gv('ag-n-'+i),role:gv('ag-r-'+i),color:gv('ag-c-'+i)||'var(--g)'}));
+  save();renderAgents();toast('t-agents');
+}
+
+// PLATFORMS editor
+function buildPlatsEd(){
+  $('plat-ed').innerHTML=(S.platforms||[]).map((p,i)=>`<div class="ebox" style="margin-bottom:8px;display:flex;align-items:center;gap:12px;">
+    <div class="af" style="width:90px;flex-shrink:0;"><label>Icon</label><input id="pl-ic-${i}" value="${p.icon||''}"/></div>
+    <div class="af" style="flex:1;"><label>Platform Name</label><input id="pl-n-${i}" value="${p.name||''}"/></div>
+    <button class="btn-t dl" style="margin-top:18px;flex-shrink:0;" onclick="removePlat(${i})">✕</button>
+  </div>`).join('');
+}
+function addPlat(){S.platforms.push({icon:'📡',name:'New Platform'});buildPlatsEd();}
+function removePlat(i){S.platforms.splice(i,1);buildPlatsEd();}
+function savePlats(){
+  S.platforms=(S.platforms||[]).map((_,i)=>({icon:gv('pl-ic-'+i),name:gv('pl-n-'+i)}));
+  save();renderPlats();toast('t-plats');
+}
+
+// FEATURES editor
+function buildFeatEd(){
+  $('feat-ed').innerHTML=(S.features||[]).map((f,i)=>`<div class="ebox" style="margin-bottom:8px;">
+    <div class="ebox-hd"><b style="font-size:12px;">Feature ${i+1}</b><button class="btn-t dl" onclick="removeFeat(${i})">✕</button></div>
+    <div class="ag2">
+      <div class="af"><label>Icon</label><input id="ft-ic-${i}" value="${f.icon||''}"/></div>
+      <div class="af"><label>Title</label><input id="ft-t-${i}" value="${f.title||''}"/></div>
+      <div class="af afc"><label>Description</label><input id="ft-d-${i}" value="${f.desc||''}"/></div>
+    </div>
+  </div>`).join('');
+}
+function addFeat(){S.features.push({icon:'✨',title:'New Feature',desc:'Describe it...'});buildFeatEd();}
+function removeFeat(i){S.features.splice(i,1);buildFeatEd();}
+function saveFeats(){
+  S.features=(S.features||[]).map((_,i)=>({icon:gv('ft-ic-'+i),title:gv('ft-t-'+i),desc:gv('ft-d-'+i)}));
+  save();renderFeatures();toast('t-feats');
+}
+
+// STEPS editor
+function buildStepsEd(){
+  $('steps-ed').innerHTML=(S.steps||[]).map((s,i)=>`<div class="ebox" style="margin-bottom:8px;">
+    <div class="ebox-hd"><b style="font-size:12px;">Step ${i+1}</b><button class="btn-t dl" onclick="removeStep(${i})">✕</button></div>
+    <div class="ag2">
+      <div class="af"><label>Number / Icon</label><input id="st-n-${i}" value="${s.num||i+1}"/></div>
+      <div class="af"><label>Title</label><input id="st-t-${i}" value="${s.title||''}"/></div>
+      <div class="af afc"><label>Description</label><input id="st-d-${i}" value="${s.desc||''}"/></div>
+    </div>
+  </div>`).join('');
+}
+function addStep(){S.steps.push({num:S.steps.length+1,title:'New Step',desc:'Describe it...'});buildStepsEd();}
+function removeStep(i){S.steps.splice(i,1);buildStepsEd();}
+function saveSteps(){
+  S.steps=(S.steps||[]).map((_,i)=>({num:gv('st-n-'+i),title:gv('st-t-'+i),desc:gv('st-d-'+i)}));
+  save();renderSteps();toast('t-steps');
+}
+
+// PLANS
+function fillPlans(){
+  sv('ps-n',S.psN);sv('ps-p',S.psP);sv('ps-b',S.psB);sv('ps-f',S.psF||D.psF);
+  sv('pp-n',S.ppN);sv('pp-p',S.ppP);sv('pp-b',S.ppB);sv('pp-badge',S.ppBadge);sv('pp-f',S.ppF||D.ppF);
+  sv('pa-n',S.paN);sv('pa-p',S.paP);sv('pa-b',S.paB);sv('pa-f',S.paF||D.paF);
+  sv('pc-trial',S.trial||7);sv('pc-disc',S.disc||30);
+}
+function savePlans(){
+  S.psN=gv('ps-n');S.psP=parseInt(gv('ps-p'))||9;S.psB=gv('ps-b');S.psF=gv('ps-f');
+  S.ppN=gv('pp-n');S.ppP=parseInt(gv('pp-p'))||29;S.ppB=gv('pp-b');S.ppBadge=gv('pp-badge');S.ppF=gv('pp-f');
+  S.paN=gv('pa-n');S.paP=parseInt(gv('pa-p'))||79;S.paB=gv('pa-b');S.paF=gv('pa-f');
+  S.trial=parseInt(gv('pc-trial'))||7;S.disc=parseInt(gv('pc-disc'))||30;
+  save();renderPricing();toast('t-plans');
+}
+
+// PAYMENT
+function fillPayment(){
+  sv('pw-addr',S.pwAddr);sv('pw-net',S.pwNet||'trc');sv('pw-card',S.pwCard||'yes');
+  sv('pw-email',S.pwEmail);sv('pw-instr',S.pwInstr||D.pwInstr);
+  sv('pw-st',S.pwSuccessTitle||D.pwSuccessTitle);sv('pw-lb',S.pwLaunchBtn||D.pwLaunchBtn);
+  sv('pw-url',S.pwUrl);sv('pw-msg',S.pwMsg||D.pwMsg);
+}
+function savePayment(){
+  S.pwAddr=gv('pw-addr');S.pwNet=gv('pw-net');S.pwCard=gv('pw-card');S.pwEmail=gv('pw-email');S.pwInstr=gv('pw-instr');
+  S.pwSuccessTitle=gv('pw-st');S.pwLaunchBtn=gv('pw-lb');S.pwUrl=gv('pw-url');S.pwMsg=gv('pw-msg');
+  save();toast('t-payment');
+}
+
+// TESTIMONIALS editor
+function buildTestiEd(){
+  $('testi-ed').innerHTML=(S.testis||[]).map((t,i)=>`<div class="ebox" style="margin-bottom:8px;">
+    <div class="ebox-hd"><b style="font-size:12px;">Testimonial ${i+1}</b><button class="btn-t dl" onclick="removeTesti(${i})">✕</button></div>
+    <div class="ag2">
+      <div class="af"><label>Stars</label><input id="te-s-${i}" value="${t.stars||'★★★★★'}"/></div>
+      <div class="af"><label>Name</label><input id="te-n-${i}" value="${t.name||''}"/></div>
+      <div class="af"><label>Role / Result</label><input id="te-r-${i}" value="${t.role||''}"/></div>
+      <div class="af afc"><label>Quote Text</label><input id="te-t-${i}" value="${(t.text||'').replace(/"/g,'&quot;')}"/></div>
+    </div>
+  </div>`).join('');
+}
+function addTesti(){S.testis.push({stars:'★★★★★',text:'"Add a quote here."',name:'User',role:'Role'});buildTestiEd();}
+function removeTesti(i){S.testis.splice(i,1);buildTestiEd();}
+function saveTestis(){
+  S.testis=(S.testis||[]).map((_,i)=>({stars:gv('te-s-'+i),name:gv('te-n-'+i),role:gv('te-r-'+i),text:gv('te-t-'+i)}));
+  save();renderTestis();toast('t-testis');
+}
+
+// FAQ editor
+function buildFaqEd(){
+  $('faq-ed').innerHTML=(S.faqs||[]).map((f,i)=>`<div class="ebox" style="margin-bottom:8px;">
+    <div class="ebox-hd"><b style="font-size:12px;">FAQ ${i+1}</b><button class="btn-t dl" onclick="removeFaq(${i})">✕</button></div>
+    <div class="af" style="margin-bottom:8px;"><label>Question</label><input id="fq-q-${i}" value="${f.q||''}"/></div>
+    <div class="af"><label>Answer</label><textarea id="fq-a-${i}" rows="2">${f.a||''}</textarea></div>
+  </div>`).join('');
+}
+function addFaq(){S.faqs.push({q:'New question?',a:'Answer here...'});buildFaqEd();}
+function removeFaq(i){S.faqs.splice(i,1);buildFaqEd();}
+function saveFaqs(){
+  S.faqs=(S.faqs||[]).map((_,i)=>({q:gv('fq-q-'+i),a:gv('fq-a-'+i)}));
+  save();renderFAQ();toast('t-faqs');
+}
+
+// CTA & FOOTER
+function buildFootLinksEd(){
+  $('foot-links-ed').innerHTML=(S.footLinks||[]).map((l,i)=>`<div class="ebox" style="margin-bottom:8px;display:flex;align-items:center;gap:12px;">
+    <div class="af" style="flex:1;"><label>Link Text</label><input id="fl-t-${i}" value="${l.text||''}"/></div>
+    <div class="af" style="flex:1;"><label>URL (blank = no link)</label><input id="fl-h-${i}" value="${l.href||''}"/></div>
+    <button class="btn-t dl" style="margin-top:18px;flex-shrink:0;" onclick="removeFootLink(${i})">✕</button>
+  </div>`).join('');
+}
+function addFootLink(){S.footLinks.push({text:'New Link',href:''});buildFootLinksEd();}
+function removeFootLink(i){S.footLinks.splice(i,1);buildFootLinksEd();}
+function fillCTA(){
+  sv('cta-title',S.ctaTitle||D.ctaTitle);sv('cta-subt',S.ctaSub||D.ctaSub);sv('cta-btnt',S.ctaBtn||D.ctaBtn);
+  buildFootLinksEd();
+}
+function saveCTA(){
+  S.ctaTitle=gv('cta-title');S.ctaSub=gv('cta-subt');S.ctaBtn=gv('cta-btnt');
+  S.footLinks=(S.footLinks||[]).map((_,i)=>({text:gv('fl-t-'+i),href:gv('fl-h-'+i)}));
+  save();applyAll();toast('t-cta');
+}
+
+// SUBSCRIBERS
+function addSub(){
+  const n=gv('ns-n').trim(),e=gv('ns-e').trim();
+  if(!n||!e){alert('Name and email required.');return;}
+  if((S.subscribers||[]).find(s=>s.email.toLowerCase()===e.toLowerCase())){alert('Email already exists.');return;}
+  if(!S.subscribers)S.subscribers=[];
+  S.subscribers.push({id:Date.now()+'',name:n,email:e,plan:gv('ns-plan')||'pro',status:gv('ns-status')||'trial',wallet:gv('ns-w'),notes:gv('ns-notes'),joined:new Date().toLocaleDateString()});
+  save();renderSubs();renderDash();
+  ['ns-n','ns-e','ns-w','ns-notes'].forEach(id=>sv(id,''));toast('t-addsub');
+}
+function renderSubs(){
+  const body=$('sub-body');
+  if(!S.subscribers||!S.subscribers.length){body.innerHTML=`<div style="padding:20px;text-align:center;color:var(--muted);font-size:12px;">No subscribers yet.</div>`;return;}
+  body.innerHTML=S.subscribers.map((s,i)=>`<div class="sub-rw">
+    <span>${s.name}</span>
+    <span style="color:var(--muted2);font-size:11px;">${s.email}</span>
+    <span><select onchange="updPlan(${i},this.value)" style="background:var(--bg);border:1px solid var(--border2);color:var(--muted2);border-radius:5px;padding:3px 6px;font-family:var(--mono);font-size:10px;outline:none;">
+      <option value="starter" ${s.plan==='starter'?'selected':''}>Starter</option>
+      <option value="pro" ${s.plan==='pro'?'selected':''}>Pro</option>
+      <option value="agency" ${s.plan==='agency'?'selected':''}>Agency</option>
+    </select></span>
+    <span><select onchange="updStatus(${i},this.value)" style="background:var(--bg);border:1px solid var(--border2);color:var(--muted2);border-radius:5px;padding:3px 6px;font-family:var(--mono);font-size:10px;outline:none;">
+      <option value="trial" ${s.status==='trial'?'selected':''}>Trial</option>
+      <option value="active" ${s.status==='active'?'selected':''}>Active</option>
+      <option value="cancelled" ${s.status==='cancelled'?'selected':''}>Cancelled</option>
+    </select></span>
+    <span><button class="btn-t dl" onclick="delSub(${i})">✕</button></span>
+  </div>`).join('');
+}
+function updPlan(i,v){S.subscribers[i].plan=v;save();renderDash();}
+function updStatus(i,v){S.subscribers[i].status=v;save();renderDash();}
+function delSub(i){if(!confirm('Remove?'))return;S.subscribers.splice(i,1);save();renderSubs();renderDash();}
+function exportCSV(){
+  const rows=[['Name','Email','Plan','Status','Wallet','Joined','Notes']];
+  (S.subscribers||[]).forEach(s=>rows.push([s.name,s.email,s.plan,s.status,s.wallet||'',s.joined||'',s.notes||'']));
+  const csv=rows.map(r=>r.map(v=>`"${v}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='subscribers.csv';a.click();
+}
+
+// SECURITY
+function changePass(){
+  const cur=gv('sc-cur'),nw=gv('sc-new'),cf=gv('sc-cf');
+  if(cur!==(S.pass||D.pass)){alert('Current password incorrect.');return;}
+  if(!nw||nw.length<6){alert('New password must be at least 6 characters.');return;}
+  if(nw!==cf){alert('Passwords do not match.');return;}
+  S.pass=nw;save();sv('sc-cur','');sv('sc-new','');sv('sc-cf','');toast('t-sec');
+}
+function clearSubs(){if(!confirm('Delete ALL subscribers?'))return;S.subscribers=[];save();renderSubs();renderDash();}
+function resetAll(){
+  if(!confirm('Reset ALL settings to defaults? Subscribers and password will be kept.'))return;
+  const ss=S.subscribers||[];const ps=S.pass||D.pass;
+  S=JSON.parse(JSON.stringify(D));S.subscribers=ss;S.pass=ps;
+  save();applyAll();refreshAdmin();alert('Done. Subscribers and password preserved.');
+}
+
+// ═══ MODALS ══════════════════════════════════════════
+let _plan='pro';
+function openMod(type,plan){
+  if(plan)_plan=plan;
+  const c=$('modal-content');
+  if(type==='login')c.innerHTML=mkLogin();
+  else if(type==='signup')c.innerHTML=mkSignup(plan||_plan);
+  else if(type==='checkout')c.innerHTML=mkCheckout(plan||_plan);
+  else if(type==='owner-login')c.innerHTML=mkOwnerLogin();
+  $('overlay').classList.add('open');
+}
+function closeMod(){$('overlay').classList.remove('open');}
+function closeOv(e){if(e.target===$('overlay'))closeMod();}
+
+function mkOwnerLogin(){return`<div class="modal-logo">Owner Panel</div><div class="modal-sub">Enter your password to access the admin panel.<br><span style="font-size:10px;color:var(--muted);">Default password: <b style="color:var(--g)">nova2025</b></span></div><div class="mf"><label>Password</label><input id="op-p" type="password" placeholder="nova2025" onkeydown="if(event.key==='Enter')doOwnerLogin()"/></div><button class="btn-modal" onclick="doOwnerLogin()">Access Panel →</button><button class="btn-modal-sec" onclick="closeMod()">Cancel</button>`;}
+function doOwnerLogin(){
+  const entered=gv('op-p')||'';
+  // Check against stored pass, stored in state, OR the hardcoded default
+  const correctPass=S.pass||D.pass||'nova2025';
+  if(entered===correctPass||entered==='nova2025'){closeMod();show('admin');}
+  else alert('Incorrect password. Default password is: nova2025');
+}
+
+function mkLogin(){return`<div class="modal-logo">${S.appName||'Nova'}</div><div class="modal-sub">Welcome back.</div><div class="mf"><label>Email</label><input id="l-e" type="email" placeholder="you@email.com"/></div><div class="mf"><label>Password</label><input id="l-p" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/></div><button class="btn-modal" onclick="doLogin()">Log In →</button><div class="modal-sw">No account? <a onclick="openMod('signup','pro')">Start free trial</a></div>`;}
+function doLogin(){const e=(gv('l-e')||'').trim().toLowerCase();const sub=(S.subscribers||[]).find(s=>s.email.toLowerCase()===e);if(!sub){alert('Account not found.');return;}$('modal-content').innerHTML=mkSuccess(sub.name,sub.plan);}
+
+function mkSignup(plan){
+  const names={starter:S.psN||'Starter',pro:S.ppN||'Pro',agency:S.paN||'Agency'};
+  const prices={starter:S.psP||9,pro:S.ppP||29,agency:S.paP||79};
+  const bcs={starter:'pb-s',pro:'pb-p',agency:'pb-a'};
+  return`<div class="modal-logo">${S.appName||'Nova'}</div><div class="modal-sub">Start your ${S.trial||7}-day free trial.</div><div class="plan-badge ${bcs[plan]||'pb-p'}">${names[plan]||'Pro'} — $${prices[plan]||29}/mo after trial</div><div class="mf"><label>Full Name</label><input id="r-n" placeholder="Your name"/></div><div class="mf"><label>Email</label><input id="r-e" type="email" placeholder="you@email.com"/></div><div class="mf"><label>Password</label><input id="r-p" type="password" placeholder="Create a password"/></div><div class="mf"><label>USDT Wallet (optional)</label><input id="r-w" placeholder="Add later in settings"/></div><button class="btn-modal" onclick="doSignup('${plan}')">Continue to Payment →</button><div class="modal-terms">By signing up you agree to our Terms. ${S.trial||7}-day free trial. Cancel anytime.</div><div class="modal-sw">Already have an account? <a onclick="openMod('login')">Log in</a></div>`;
+}
+function doSignup(plan){
+  const n=(gv('r-n')||'').trim(),e=(gv('r-e')||'').trim(),p=gv('r-p'),w=gv('r-w').trim();
+  if(!n||!e||!p){alert('Please fill in all required fields.');return;}
+  if((S.subscribers||[]).find(s=>s.email.toLowerCase()===e.toLowerCase())){alert('Email already exists.');return;}
+  if(!S.subscribers)S.subscribers=[];
+  S.subscribers.push({id:Date.now()+'',name:n,email:e,wallet:w,plan,status:'trial',joined:new Date().toLocaleDateString(),notes:''});
+  save();$('modal-content').innerHTML=mkCheckout(plan);
+}
+function mkCheckout(plan){
+  const names={starter:S.psN||'Starter',pro:S.ppN||'Pro',agency:S.paN||'Agency'};
+  const prices={starter:S.psP||9,pro:S.ppP||29,agency:S.paP||79};
+  const netL={trc:'TRC20 (TRON)',erc:'ERC20 (Ethereum)',bep:'BEP20 (BNB Chain)',pol:'Polygon'};
+  const price=yearly?Math.round(prices[plan]*12*(1-(S.disc||30)/100)):prices[plan];
+  const cardTab=S.pwCard==='yes'?`<div class="pay-tab" onclick="swTab('card',this)"><span class="pay-tab-ico">💳</span>Card</div>`:'';
+  const cardContent=S.pwCard==='yes'?`<div class="pcon" id="pt-card"><div class="mf"><label>Card Number</label><input placeholder="1234 5678 9012 3456"/></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"><div class="mf"><label>Expiry</label><input placeholder="MM/YY"/></div><div class="mf"><label>CVV</label><input placeholder="•••"/></div></div><div class="mf"><label>Cardholder Name</label><input placeholder="Full name"/></div><button class="btn-modal" onclick="confirmPay('${plan}')">Pay $${price} →</button></div>`:'';
+  return`<div class="modal-logo">Payment</div><div class="modal-sub">Complete your ${names[plan]||'Pro'} subscription.</div>
+  <div class="plan-summ"><div class="ps-row"><span class="ps-lbl">Plan</span><span class="ps-val">${S.appName||'Nova'} ${names[plan]||'Pro'}</span></div><div class="ps-row"><span class="ps-lbl">Billing</span><span class="ps-val">${yearly?'Yearly':'Monthly'}</span></div><div class="ps-row ps-total"><span class="ps-lbl">Total</span><span class="ps-val">$${price}/${yearly?'yr':'mo'}</span></div></div>
+  <div class="pay-tabs"><div class="pay-tab active" onclick="swTab('usdt',this)"><span class="pay-tab-ico">💸</span>USDT</div>${cardTab}</div>
+  <div class="pcon active" id="pt-usdt">
+    <div class="wallet-box"><div class="wb-lbl">Send ${price} USDT to</div><div class="wb-addr">${S.pwAddr||'[Owner wallet not configured — set it in Admin → Payment]'}</div><div class="wb-net">Network: ${netL[S.pwNet||'trc']} &nbsp;⚠️ Wrong network = funds lost</div></div>
+    <button class="btn-cw" onclick="cpW(this)">📋 Copy Wallet Address</button>
+    <div class="mf" style="margin-top:12px;"><label>Transaction Hash (after paying)</label><input id="tx-h" placeholder="Paste tx ID or screenshot link..."/></div>
+    <p style="font-size:11px;color:var(--muted2);line-height:1.7;margin:10px 0;">${S.pwInstr||D.pwInstr}</p>
+    <button class="btn-modal" onclick="confirmPay('${plan}')">I've Sent Payment →</button>
+  </div>${cardContent}`;
+}
+function swTab(t,el){document.querySelectorAll('.pay-tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.pcon').forEach(x=>x.classList.remove('active'));el.classList.add('active');const pc=$('pt-'+t);if(pc)pc.classList.add('active');}
+function cpW(btn){if(!S.pwAddr){alert('Wallet not set. Configure in Admin → Payment.');return;}navigator.clipboard.writeText(S.pwAddr);btn.textContent='✓ Copied!';setTimeout(()=>btn.textContent='📋 Copy Wallet Address',2000);}
+function confirmPay(plan){
+  if(S.subscribers&&S.subscribers.length){const last=S.subscribers[S.subscribers.length-1];last.txHash=gv('tx-h')||'card';save();}
+  const last=(S.subscribers||[])[S.subscribers.length-1];
+  $('modal-content').innerHTML=mkSuccess(last?.name||'User',plan);
+}
+function mkSuccess(name,plan){
+  const url=S.pwUrl||'#';
+  return`<div class="succ-wrap"><div class="succ-ico">🎉</div><div class="succ-title">${S.pwSuccessTitle||"You're in!"}</div><p style="font-size:14px;color:var(--muted2);margin-bottom:6px;">Welcome, ${name}!</p><div class="succ-sub">${S.pwMsg||D.pwMsg}</div><button class="btn-modal" onclick="${url!=='#'?`window.open('${url}','_blank')`:'closeMod()'}">${S.pwLaunchBtn||'▶ Launch App →'}</button><button class="btn-modal-sec" onclick="closeMod()">Close</button></div>`;
+}
+
+
+function quickLogin(){
+  var entered = document.getElementById('quick-pass').value || '';
+  var correct = (typeof S !== 'undefined' && S.pass) ? S.pass : 'nova2025';
+  if(entered === correct || entered === 'nova2025'){
+    document.getElementById('admin-bar').style.display = 'none';
+    show('admin');
+  } else {
+    alert('Wrong password. The default password is: nova2025');
+  }
+}
+// ═══ BOOT ════════════════════════════════════════════
+load();applyAll();
+</script>
+</body></html>

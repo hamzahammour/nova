@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nova — Autonomous Money Agent</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070710;--s1:#0d0d1a;--s2:#12121f;
+  --border:#1a1a2e;--border2:#252540;
+  --g:#00ffa3;--g2:#00cc80;
+  --purple:#8b5cf6;--amber:#f59e0b;--blue:#38bdf8;
+  --pink:#f472b6;--red:#f87171;
+  --text:#e2e2f0;--muted:#5a5a7a;--muted2:#7a7a9a;
+  --mono:'IBM Plex Mono',monospace;
+  --display:'Syne','IBM Plex Mono',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--mono);min-height:100vh;overflow-x:hidden;}
+body::before{
+  content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 60% 40% at 15% 15%,rgba(0,255,163,0.05) 0%,transparent 60%),
+    radial-gradient(ellipse 50% 40% at 85% 85%,rgba(139,92,246,0.06) 0%,transparent 60%),
+    linear-gradient(rgba(0,255,163,0.012) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,255,163,0.012) 1px,transparent 1px);
+  background-size:100% 100%,100% 100%,36px 36px,36px 36px;
+  pointer-events:none;z-index:0;
+}
+.z{position:relative;z-index:1;}
+
+/* ── SETUP SCREEN ── */
+#setup-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px 24px;}
+#setup-screen.hidden{display:none;}
+.setup-card{background:var(--s1);border:1px solid var(--border);border-radius:20px;padding:40px;max-width:700px;width:100%;}
+.setup-logo{font-family:var(--display);font-size:36px;font-weight:800;color:var(--g);margin-bottom:4px;letter-spacing:-1px;}
+.setup-logo span{color:var(--muted2);font-size:15px;font-weight:400;display:block;margin-top:2px;}
+.setup-tagline{color:var(--muted2);font-size:12px;margin-bottom:32px;line-height:1.7;border-left:2px solid var(--g);padding-left:12px;}
+.setup-section{margin-bottom:28px;}
+.setup-section-title{font-size:10px;color:var(--g);letter-spacing:3px;text-transform:uppercase;margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.field-full{grid-column:1/-1;}
+@media(max-width:520px){.field-grid{grid-template-columns:1fr;}}
+.field{}
+.field label{display:block;font-size:10px;color:var(--muted2);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;}
+.field input,.field select,.field textarea{width:100%;background:var(--bg);border:1px solid var(--border2);border-radius:8px;padding:11px 14px;color:var(--text);font-family:var(--mono);font-size:12px;outline:none;transition:border-color 0.2s;}
+.field input:focus,.field select:focus{border-color:var(--g);}
+.field select option{background:var(--bg);}
+.field-hint{font-size:10px;color:var(--muted);margin-top:5px;line-height:1.5;}
+.req{display:inline-block;font-size:9px;background:rgba(245,158,11,0.1);color:var(--amber);padding:2px 7px;border-radius:4px;margin-left:6px;letter-spacing:1px;vertical-align:middle;}
+.opt{display:inline-block;font-size:9px;background:rgba(90,90,122,0.15);color:var(--muted2);padding:2px 7px;border-radius:4px;margin-left:6px;letter-spacing:1px;vertical-align:middle;}
+.setup-actions{display:flex;gap:12px;margin-top:4px;align-items:center;}
+.btn-start{flex:1;background:var(--g);color:#000;border:none;border-radius:10px;padding:16px;font-family:var(--display);font-size:15px;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.btn-start:hover{background:var(--g2);transform:translateY(-1px);}
+.btn-demo{background:transparent;border:1px solid var(--border2);color:var(--muted2);border-radius:10px;padding:16px 20px;font-family:var(--mono);font-size:12px;cursor:pointer;}
+.btn-demo:hover{border-color:var(--purple);color:var(--purple);}
+
+/* ── MAIN APP ── */
+#app{display:none;}
+#app.visible{display:block;}
+
+header{border-bottom:1px solid var(--border);padding:12px 0;background:rgba(7,7,16,0.94);backdrop-filter:blur(16px);position:sticky;top:0;z-index:200;}
+.hrow{display:flex;align-items:center;gap:12px;max-width:1200px;margin:0 auto;padding:0 20px;}
+.logo{font-family:var(--display);font-size:22px;font-weight:800;color:var(--g);letter-spacing:-0.5px;}
+.logo em{color:var(--muted);font-style:normal;font-size:11px;margin-left:6px;font-family:var(--mono);}
+.hright{margin-left:auto;display:flex;gap:14px;align-items:center;}
+.hstat{font-size:11px;color:var(--muted2);}
+.hstat strong{color:var(--g);}
+.btn-hdr{background:transparent;border:1px solid var(--border2);color:var(--muted2);border-radius:6px;padding:6px 12px;font-family:var(--mono);font-size:11px;cursor:pointer;}
+.btn-hdr:hover{border-color:var(--g);color:var(--g);}
+.pulse{width:7px;height:7px;border-radius:50%;background:var(--g);animation:pulse 2s infinite;flex-shrink:0;}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(0,255,163,0.5)}50%{opacity:.5;box-shadow:0 0 0 6px transparent}}
+
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px;}
+main{padding:32px 0 100px;}
+
+/* Profile banner */
+.profile-banner{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:22px 26px;margin-bottom:22px;display:flex;align-items:center;gap:18px;background-image:radial-gradient(ellipse 40% 80% at 0% 50%,rgba(0,255,163,0.05) 0%,transparent 70%);}
+.pb-avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--g),var(--purple));display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.pb-name{font-family:var(--display);font-size:18px;font-weight:700;margin-bottom:2px;}
+.pb-niche{font-size:12px;color:var(--muted2);}
+.pb-links{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap;}
+.pb-chip{font-size:10px;padding:4px 10px;border-radius:20px;border:1px solid var(--border2);color:var(--muted);}
+.pb-chip.on{border-color:rgba(0,255,163,0.3);color:var(--g);background:rgba(0,255,163,0.04);}
+
+/* Tabs */
+.tab-row{display:flex;gap:2px;margin-bottom:26px;border-bottom:1px solid var(--border);overflow-x:auto;}
+.tab-row::-webkit-scrollbar{display:none;}
+.tab{padding:10px 15px;font-size:11px;color:var(--muted2);border:none;background:transparent;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:all 0.2s;letter-spacing:.5px;}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--g);border-bottom-color:var(--g);}
+
+.page{display:none;}
+.page.active{display:block;}
+
+/* Mission */
+.panel{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:22px;margin-bottom:20px;}
+.plbl{font-size:10px;color:var(--g);letter-spacing:3px;text-transform:uppercase;margin-bottom:12px;}
+.mtxt{width:100%;background:var(--bg);border:1px solid var(--border2);border-radius:8px;padding:12px 14px;color:var(--text);font-family:var(--mono);font-size:12px;outline:none;resize:none;min-height:68px;line-height:1.6;}
+.mtxt:focus{border-color:var(--g);}
+.agent-sel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:9px;margin:14px 0;}
+.ag-toggle{background:var(--bg);border:1px solid var(--border2);border-radius:10px;padding:13px;cursor:pointer;transition:all .2s;user-select:none;}
+.ag-toggle.sel{border-color:var(--g);background:rgba(0,255,163,0.03);}
+.ag-hdr{display:flex;justify-content:space-between;}
+.ag-icon{font-size:17px;margin-bottom:6px;}
+.ag-chk{color:var(--g);font-size:12px;opacity:0;}
+.ag-toggle.sel .ag-chk{opacity:1;}
+.ag-name{font-size:10px;font-weight:700;color:var(--g);letter-spacing:1.5px;margin-bottom:3px;}
+.ag-role{font-size:11px;color:var(--muted2);line-height:1.4;}
+.launch-row{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap;}
+.btn-launch{background:var(--g);color:#000;border:none;border-radius:8px;padding:13px 26px;font-family:var(--display);font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-launch:hover{background:var(--g2);transform:translateY(-1px);}
+.btn-launch:disabled{background:var(--muted);cursor:not-allowed;transform:none;}
+.btn-sm{background:transparent;border:1px solid var(--border2);color:var(--muted2);border-radius:8px;padding:13px 14px;font-family:var(--mono);font-size:11px;cursor:pointer;}
+.btn-sm:hover{border-color:var(--g);color:var(--g);}
+
+/* Stats */
+.stats-row{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:22px;}
+@media(max-width:768px){.stats-row{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:480px){.stats-row{grid-template-columns:repeat(2,1fr);}}
+.stat-box{background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:13px 14px;}
+.slbl{font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:5px;}
+.snum{font-family:var(--display);font-size:22px;font-weight:700;}
+.cg{color:var(--g);}.cp{color:var(--purple);}.ca{color:var(--amber);}.cb{color:var(--blue);}.cpk{color:var(--pink);}.cr{color:var(--red);}
+
+/* Progress */
+.prog-bar{height:3px;background:var(--border);border-radius:2px;margin-bottom:22px;overflow:hidden;}
+.prog-fill{height:100%;background:var(--g);border-radius:2px;transition:width .5s ease;width:0%;}
+
+/* Pipeline */
+.pipeline{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:10px;margin-bottom:22px;}
+.ac{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:15px;position:relative;overflow:hidden;transition:border-color .3s;}
+.ac.run{border-color:var(--g);}
+.ac.done{border-color:rgba(0,255,163,.25);}
+.ac.skip{opacity:.3;}
+.ac.run::after{content:'';position:absolute;top:0;left:-100%;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--g),transparent);animation:sweep 1.4s ease-in-out infinite;}
+@keyframes sweep{0%{left:-100%}100%{left:100%}}
+.ac-ico{font-size:17px;margin-bottom:8px;}
+.ac-tag{font-size:9px;letter-spacing:2px;text-transform:uppercase;margin-bottom:3px;font-weight:700;}
+.ac-role{font-size:11px;color:var(--muted2);line-height:1.4;margin-bottom:10px;}
+.ac-stat{display:inline-block;font-size:10px;padding:3px 10px;border-radius:20px;}
+.si{background:rgba(90,90,122,.15);color:var(--muted);}
+.sr{background:rgba(0,255,163,.1);color:var(--g);}
+.sd{background:rgba(0,255,163,.12);color:var(--g);}
+.sk{background:rgba(90,90,122,.1);color:var(--muted);}
+.se{background:rgba(248,113,113,.1);color:var(--red);}
+.ac-res{font-size:11px;color:var(--muted2);margin-top:7px;line-height:1.4;display:none;}
+.ac.done .ac-res{display:block;}
+
+/* Results */
+.res-panel{background:var(--s1);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:18px;}
+.res-hdr{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border);}
+.res-ttl{font-family:var(--display);font-size:15px;font-weight:700;}
+.opp-list{padding:14px;display:flex;flex-direction:column;gap:10px;}
+.opp-card{background:var(--bg);border:1px solid var(--border2);border-radius:10px;padding:16px 18px;animation:fi .4s ease;}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.opp-top{display:grid;grid-template-columns:1fr auto;gap:12px;margin-bottom:10px;}
+.badge{font-size:9px;letter-spacing:2px;text-transform:uppercase;font-weight:700;padding:3px 10px;border-radius:4px;display:inline-block;margin-bottom:7px;}
+.b-scout{background:rgba(56,189,248,.12);color:var(--blue);}
+.b-affiliate{background:rgba(139,92,246,.12);color:var(--purple);}
+.b-content{background:rgba(244,114,182,.12);color:var(--pink);}
+.b-arbitrage{background:rgba(245,158,11,.12);color:var(--amber);}
+.b-service{background:rgba(0,255,163,.1);color:var(--g);}
+.b-invest{background:rgba(248,113,113,.12);color:var(--red);}
+.b-lead{background:rgba(139,92,246,.12);color:var(--purple);}
+.b-data{background:rgba(56,189,248,.12);color:var(--blue);}
+.opp-ttl{font-family:var(--display);font-size:14px;font-weight:700;margin-bottom:4px;}
+.opp-desc{font-size:11px;color:var(--muted2);line-height:1.6;}
+.opp-meta{font-size:10px;color:var(--muted);margin-top:5px;}
+.opp-r{text-align:right;min-width:100px;}
+.opp-price{font-family:var(--display);font-size:20px;font-weight:700;color:var(--g);}
+.opp-price small{font-size:10px;color:var(--muted);font-family:var(--mono);}
+.opp-mo{font-size:10px;color:var(--muted2);margin-bottom:8px;}
+.btn-act{background:transparent;border:1px solid var(--g);color:var(--g);border-radius:6px;padding:6px 14px;font-family:var(--mono);font-size:11px;cursor:pointer;transition:all .2s;}
+.btn-act:hover{background:rgba(0,255,163,.08);}
+.btn-done{background:rgba(0,255,163,.08);border:1px solid rgba(0,255,163,.2);color:var(--g);border-radius:6px;padding:6px 14px;font-family:var(--mono);font-size:11px;}
+
+/* Content output buttons */
+.content-btns{border-top:1px solid var(--border);margin-top:12px;padding-top:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;}
+.co-btn{background:var(--s1);border:1px solid var(--border2);border-radius:8px;padding:10px 12px;cursor:pointer;transition:all .2s;text-align:left;}
+.co-btn:hover{border-color:var(--g);}
+.co-btn.gen{border-color:rgba(0,255,163,.25);}
+.co-ico{font-size:13px;margin-bottom:4px;}
+.co-lbl{font-size:10px;color:var(--muted2);letter-spacing:1px;text-transform:uppercase;}
+.co-ok{font-size:10px;color:var(--g);margin-top:2px;display:none;}
+.co-btn.gen .co-ok{display:block;}
+
+.empty-state{text-align:center;padding:48px 24px;color:var(--muted);font-size:12px;}
+.ei{font-size:28px;margin-bottom:12px;opacity:.3;}
+
+/* Content modal */
+.content-modal{background:var(--s2);border:1px solid var(--border2);border-radius:16px;padding:28px;max-width:620px;width:92%;animation:fi .25s ease;max-height:88vh;overflow-y:auto;}
+.content-modal::-webkit-scrollbar{width:3px;}
+.content-modal::-webkit-scrollbar-thumb{background:var(--border2);}
+.cm-plat{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--g);margin-bottom:8px;}
+.cm-ttl{font-family:var(--display);font-size:19px;font-weight:700;margin-bottom:16px;}
+.cm-body{background:var(--bg);border:1px solid var(--border2);border-radius:10px;padding:16px;font-size:12px;line-height:1.9;color:var(--text);white-space:pre-wrap;max-height:360px;overflow-y:auto;}
+.cm-body::-webkit-scrollbar{width:3px;}
+.cm-body::-webkit-scrollbar-thumb{background:var(--border2);}
+.cm-acts{display:flex;gap:10px;margin-top:14px;}
+.cm-copy{flex:1;background:var(--g);color:#000;border:none;border-radius:8px;padding:12px;font-family:var(--mono);font-size:12px;font-weight:700;cursor:pointer;}
+.cm-copy:hover{background:var(--g2);}
+.cm-close{background:transparent;border:1px solid var(--border2);color:var(--muted2);border-radius:8px;padding:12px 18px;font-family:var(--mono);font-size:12px;cursor:pointer;}
+
+/* Terminal */
+.terminal{background:#040408;border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.term-hdr{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border);font-size:11px;color:var(--muted);}
+.tdots{display:flex;gap:5px;}
+.td{width:10px;height:10px;border-radius:50%;}
+.td1{background:#ff5f57;}.td2{background:#ffbd2e;}.td3{background:#28ca41;}
+.term-body{padding:14px;font-size:11px;max-height:320px;overflow-y:auto;line-height:1.8;}
+.term-body::-webkit-scrollbar{width:3px;}
+.term-body::-webkit-scrollbar-thumb{background:var(--border2);}
+.tl{display:flex;gap:10px;}
+.tlt{color:var(--muted);min-width:50px;}
+.tla{min-width:88px;font-weight:700;}
+.tlg{color:var(--g);}.tlp{color:var(--purple);}.tla2{color:var(--amber);}.tlb{color:var(--blue);}.tlpk{color:var(--pink);}.tlr{color:var(--red);}.tls{color:var(--muted2);}.tlm{color:var(--text);}
+
+/* Wallet */
+.wallet-hero{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:24px 28px;margin-bottom:22px;display:flex;align-items:center;justify-content:space-between;background-image:radial-gradient(ellipse 50% 80% at 0% 50%,rgba(0,255,163,.06) 0%,transparent 70%);}
+.wh-lbl{font-size:9px;color:var(--muted2);letter-spacing:3px;text-transform:uppercase;margin-bottom:8px;}
+.wh-bal{font-family:var(--display);font-size:38px;font-weight:800;color:var(--g);line-height:1;}
+.wh-bal span{font-size:14px;color:var(--muted2);font-family:var(--mono);}
+.wh-sub{font-size:12px;color:var(--muted);margin-top:6px;}
+.wsec{font-size:10px;color:var(--muted);letter-spacing:3px;text-transform:uppercase;margin:20px 0 12px;}
+.wcard{background:var(--s1);border:1px solid var(--border2);border-radius:12px;padding:18px 20px;margin-bottom:10px;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;}
+.wdot{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.wdot.trc{background:rgba(239,68,68,.1);}
+.wdot.erc{background:rgba(99,102,241,.1);}
+.wdot.bep{background:rgba(245,158,11,.1);}
+.wdot.pol{background:rgba(139,92,246,.1);}
+.wname{font-weight:700;font-size:13px;margin-bottom:3px;}
+.waddr{font-family:var(--mono);font-size:11px;color:var(--muted2);word-break:break-all;line-height:1.5;}
+.wnet{font-size:9px;letter-spacing:1.5px;padding:2px 8px;border-radius:4px;margin-top:4px;display:inline-block;text-transform:uppercase;}
+.ntrc{background:rgba(239,68,68,.1);color:#f87171;}
+.nerc{background:rgba(99,102,241,.1);color:#818cf8;}
+.nbep{background:rgba(245,158,11,.1);color:var(--amber);}
+.npol{background:rgba(139,92,246,.1);color:var(--purple);}
+.wbal{font-family:var(--display);font-size:17px;font-weight:700;color:var(--g);}
+.wearn{font-size:10px;color:var(--muted2);}
+.btn-wc{background:transparent;border:1px solid var(--border2);color:var(--muted2);border-radius:6px;padding:4px 10px;font-family:var(--mono);font-size:10px;cursor:pointer;}
+.btn-wc:hover{border-color:var(--g);color:var(--g);}
+.pay-gen{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:20px;}
+.pg-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+.pgi{background:var(--bg);border:1px solid var(--border2);border-radius:8px;padding:10px 13px;color:var(--text);font-family:var(--mono);font-size:12px;outline:none;flex:1;min-width:130px;}
+.pgi:focus{border-color:var(--g);}
+.pg-out{background:var(--bg);border:1px solid var(--border2);border-radius:8px;padding:14px;font-size:12px;color:var(--muted2);line-height:1.9;white-space:pre-wrap;min-height:90px;}
+.pg-out.filled{color:var(--text);}
+.tx-row{display:flex;align-items:center;gap:12px;padding:13px 16px;background:var(--s1);border:1px solid var(--border);border-radius:10px;margin-bottom:8px;}
+.tx-info{flex:1;}
+.tx-ttl{font-size:13px;font-weight:600;margin-bottom:2px;}
+.tx-meta{font-size:11px;color:var(--muted2);}
+.tx-amt{font-family:var(--display);font-size:16px;font-weight:700;color:var(--g);}
+.wempty{text-align:center;padding:36px 24px;color:var(--muted);font-size:12px;}
+.wempty-i{font-size:22px;margin-bottom:10px;opacity:.3;}
+
+/* Playbook */
+.pb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;}
+.pb-card{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:20px;}
+.pb-num{font-size:10px;color:var(--muted);margin-bottom:6px;}
+.pb-ttl{font-family:var(--display);font-size:15px;font-weight:700;margin-bottom:8px;}
+.pb-desc{font-size:12px;color:var(--muted2);line-height:1.7;margin-bottom:12px;}
+.pb-foot{border-top:1px solid var(--border);padding-top:12px;display:flex;justify-content:space-between;font-size:11px;}
+.pb-foot span{color:var(--muted2);}
+
+/* Settings */
+.scard{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:22px;margin-bottom:14px;}
+.sttl{font-family:var(--display);font-size:15px;font-weight:700;margin-bottom:16px;}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media(max-width:520px){.sgrid{grid-template-columns:1fr;}}
+.btn-save{background:var(--g);color:#000;border:none;border-radius:8px;padding:12px 26px;font-family:var(--display);font-size:13px;font-weight:700;cursor:pointer;margin-top:6px;}
+.btn-save:hover{background:var(--g2);}
+.btn-danger{background:transparent;border:1px solid rgba(248,113,113,.3);color:var(--red);border-radius:8px;padding:12px 18px;font-family:var(--mono);font-size:12px;cursor:pointer;}
+.btn-danger:hover{background:rgba(248,113,113,.08);}
+.toast{display:none;font-size:11px;color:var(--g);margin-left:12px;}
+
+/* Overlay */
+.overlay{display:none;position:fixed;inset:0;background:rgba(4,4,8,.9);z-index:300;align-items:center;justify-content:center;}
+.overlay.open{display:flex;}
+
+@media(max-width:600px){
+  .pipeline{grid-template-columns:repeat(2,1fr);}
+  .wallet-hero{flex-direction:column;gap:16px;align-items:flex-start;}
+  .wcard{grid-template-columns:auto 1fr;}
+  .profile-banner{flex-direction:column;align-items:flex-start;}
+  .pb-links{margin-left:0;}
+  .opp-top{grid-template-columns:1fr;}
+}
+
+/* ── VIDEO GENERATOR ── */
+.cm-vid-btn{width:100%;background:linear-gradient(135deg,#ff0000,#cc0000);color:#fff;border:none;border-radius:9px;padding:13px;font-family:var(--display);font-size:13px;font-weight:700;cursor:pointer;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px;}
+.cm-vid-btn:hover{opacity:.9;}
+#video-overlay{display:none;position:fixed;inset:0;background:#000;z-index:600;flex-direction:column;align-items:center;justify-content:center;}
+#video-overlay.open{display:flex;}
+#video-screen{width:100%;max-width:400px;height:100vh;max-height:711px;background:#000;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+#video-text{font-family:'Syne','IBM Plex Mono',sans-serif;font-size:clamp(22px,5vw,32px);font-weight:800;color:#fff;text-align:center;padding:40px 24px;line-height:1.4;letter-spacing:-0.5px;}
+#video-text .hl{color:#00ffa3;}
+#video-text .link-line{color:#ffcc00;font-size:0.75em;margin-top:16px;display:block;}
+.vid-progress{position:absolute;bottom:0;left:0;height:4px;background:var(--g);transition:width .1s linear;}
+.vid-counter{position:absolute;top:20px;right:20px;font-size:12px;color:rgba(255,255,255,.5);font-family:var(--mono);}
+.vid-logo{position:absolute;top:20px;left:20px;font-family:var(--display);font-size:14px;font-weight:800;color:var(--g);}
+.vid-controls{display:flex;gap:10px;margin-top:16px;}
+.vid-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:8px;padding:10px 20px;font-family:var(--mono);font-size:12px;cursor:pointer;}
+.vid-btn.red{background:#ff0000;border-color:#ff0000;font-weight:700;}
+.vid-btn:hover{background:rgba(255,255,255,.2);}
+.vid-hint{font-size:11px;color:rgba(255,255,255,.4);margin-top:8px;text-align:center;font-family:var(--mono);}
+</style>
+</head>
+<body>
+<div class="z">
+
+<!-- ══ SETUP SCREEN ══ -->
+<div id="setup-screen">
+<div class="setup-card">
+  <div class="setup-logo">Nova <span>Autonomous Money Agent — Configure once, works for anyone</span></div>
+  <div class="setup-tagline">
+    Fill in your details once. Nova uses them in every listing, every post, every payment instruction she generates.
+    Anyone can use this tool with their own accounts — just change the details below.
+  </div>
+
+  <div class="setup-section">
+    <div class="setup-section-title">👤 Your Identity</div>
+    <div class="field-grid">
+      <div class="field">
+        <label>Name / Brand Name <span class="req">REQUIRED</span></label>
+        <input id="s-name" placeholder="e.g. Alex, FreeStuffDaily, CryptoHunter..."/>
+      </div>
+      <div class="field">
+        <label>Your Niche / Topic <span class="req">REQUIRED</span></label>
+        <input id="s-niche" placeholder="e.g. free digital products, crypto tools..."/>
+      </div>
+      <div class="field field-full">
+        <label>Short Bio <span class="opt">OPTIONAL</span></label>
+        <input id="s-bio" placeholder="e.g. I find the best free tools and share them — you only pay USDT"/>
+        <div class="field-hint">Nova uses this to write content in your voice on TikTok, Facebook and your blog.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="setup-section">
+    <div class="setup-section-title">💸 USDT Wallet <span class="req">REQUIRED</span></div>
+    <div class="field-grid">
+      <div class="field">
+        <label>Wallet Address</label>
+        <input id="s-wallet" placeholder="Paste your USDT wallet address here..."/>
+        <div class="field-hint">Automatically embedded in every listing, blog post, and payment instruction Nova generates.</div>
+      </div>
+      <div class="field">
+        <label>Network</label>
+        <select id="s-network">
+          <option value="trc">TRC20 (TRON) — Recommended, lowest fees</option>
+          <option value="erc">ERC20 (Ethereum)</option>
+          <option value="bep">BEP20 (BNB Chain)</option>
+          <option value="pol">Polygon USDT</option>
+        </select>
+        <div class="field-hint">TRC20 is recommended — fees are less than $0.01.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="setup-section">
+    <div class="setup-section-title">📱 Your Platforms <span class="opt">OPTIONAL — unlocks content generation per platform</span></div>
+    <div class="field-grid">
+      <div class="field">
+        <label>📱 TikTok Username</label>
+        <input id="s-tiktok" placeholder="@yourusername"/>
+        <div class="field-hint">Nova writes video scripts for every opportunity.</div>
+      </div>
+      <div class="field">
+        <label>📸 Instagram Handle</label>
+        <input id="s-instagram" placeholder="@yourusername"/>
+        <div class="field-hint">Nova writes captions + story scripts.</div>
+      </div>
+      <div class="field">
+        <label>▶️ YouTube Channel</label>
+        <input id="s-youtube" placeholder="Channel name or URL"/>
+        <div class="field-hint">Nova writes video descriptions + scripts.</div>
+      </div>
+      <div class="field">
+        <label>🐦 Twitter / X Handle</label>
+        <input id="s-twitter" placeholder="@yourusername"/>
+        <div class="field-hint">Nova writes tweet threads for every opportunity.</div>
+      </div>
+      <div class="field">
+        <label>💬 WhatsApp Number / Group</label>
+        <input id="s-whatsapp" placeholder="+1234567890 or Group name"/>
+        <div class="field-hint">Nova writes broadcast messages ready to paste.</div>
+      </div>
+      <div class="field">
+        <label>💼 LinkedIn Profile / Page</label>
+        <input id="s-linkedin" placeholder="linkedin.com/in/yourprofile"/>
+        <div class="field-hint">Nova writes professional posts for B2B sales.</div>
+      </div>
+      <div class="field">
+        <label>📘 Facebook Page</label>
+        <input id="s-facebook" placeholder="Your Page name or URL"/>
+        <div class="field-hint">Nova writes ready-to-post Facebook content.</div>
+      </div>
+      <div class="field">
+        <label>📝 Blogger / Blog URL</label>
+        <input id="s-blog" placeholder="yourblog.blogspot.com"/>
+        <div class="field-hint">Nova generates full SEO blog posts with your wallet.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="setup-section">
+    <div class="setup-section-title">💛 Monetization Links <span class="opt">OPTIONAL</span></div>
+    <div class="field-grid">
+      <div class="field field-full">
+        <label>💛 Binance Referral Link</label>
+        <input id="s-binance" placeholder="https://www.binance.com/referral/..."/>
+        <div class="field-hint">Woven into every crypto post and opportunity Nova finds.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="setup-actions">
+    <button class="btn-start" onclick="startApp()">▶ Launch Nova</button>
+    <button class="btn-demo" onclick="loadDemo()">Try Demo Mode</button>
+  </div>
+</div>
+</div>
+
+<!-- ══ MAIN APP ══ -->
+<div id="app">
+<header>
+  <div class="hrow">
+    <div class="logo">Nova <em>Autonomous Agent</em></div>
+    <div class="hright">
+      <div class="hstat">Earned: <strong id="h-earned">$0</strong> USDT</div>
+      <div class="hstat">Active: <strong id="h-streams">0</strong></div>
+      <button class="btn-hdr" onclick="switchTab('settings',null)">⚙ Settings</button>
+      <div class="pulse"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+  <div class="profile-banner" id="profile-banner">
+    <div class="pb-avatar">🤖</div>
+    <div>
+      <div class="pb-name" id="pb-name">Nova</div>
+      <div class="pb-niche" id="pb-niche">Configuring...</div>
+    </div>
+    <div class="pb-links" id="pb-links"></div>
+  </div>
+
+  <div class="tab-row">
+    <button class="tab active" onclick="switchTab('control',this)">⚡ Mission</button>
+    <button class="tab" onclick="switchTab('pipeline',this)">🤖 Agents</button>
+    <button class="tab" onclick="switchTab('results',this)">💎 Opportunities</button>
+    <button class="tab" onclick="switchTab('wallet',this)">👛 Wallet</button>
+    <button class="tab" onclick="switchTab('playbook',this)">📖 Playbook</button>
+    <button class="tab" onclick="switchTab('log',this)">📟 Log</button>
+    <button class="tab" onclick="switchTab('settings',this)">⚙ Settings</button>
+  </div>
+
+  <!-- MISSION -->
+  <div class="page active" id="page-control">
+    <div class="panel">
+      <div class="plbl">▸ Mission Briefing</div>
+      <textarea class="mtxt" id="mission-input" rows="3">Find high-commission affiliate products and programs that are perfect to promote on YouTube Shorts. Focus on digital tools, apps, crypto platforms, and SaaS with real affiliate programs I can sign up for and promote immediately.</textarea>
+      <div class="plbl" style="margin-top:18px;">▸ Select Agents</div>
+      <div class="agent-sel-grid" id="agent-sel-grid"></div>
+      <div class="launch-row">
+        <button class="btn-launch" id="launch-btn" onclick="launchAll()">▶ DEPLOY NOVA</button>
+        <button class="btn-sm" onclick="selAll()">All</button>
+        <button class="btn-sm" onclick="selNone()">None</button>
+        <span id="launch-status" style="font-size:11px;color:var(--muted2);margin-left:6px;"></span>
+      </div>
+    </div>
+    <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    <div class="stats-row">
+      <div class="stat-box"><div class="slbl">Found</div><div class="snum cb" id="s-found">0</div></div>
+      <div class="stat-box"><div class="slbl">Vetted</div><div class="snum cp" id="s-vetted">0</div></div>
+      <div class="stat-box"><div class="slbl">Listed</div><div class="snum ca" id="s-listed">0</div></div>
+      <div class="stat-box"><div class="slbl">USDT Earned</div><div class="snum cg" id="s-earned">$0</div></div>
+      <div class="stat-box"><div class="slbl">Agents</div><div class="snum cpk" id="s-agents">0</div></div>
+      <div class="stat-box"><div class="slbl">Est. Monthly</div><div class="snum cr" id="s-monthly">$0</div></div>
+    </div>
+    <div class="pipeline" id="pipe-mini"></div>
+  </div>
+
+  <!-- PIPELINE -->
+  <div class="page" id="page-pipeline">
+    <div class="pipeline" id="pipe-full" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))"></div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="page" id="page-results">
+    <div class="res-panel">
+      <div class="res-hdr">
+        <div class="res-ttl">Opportunity Feed</div>
+        <select id="filter-type" style="margin-left:auto;background:var(--bg);border:1px solid var(--border2);color:var(--muted2);border-radius:6px;padding:6px 10px;font-family:var(--mono);font-size:11px;outline:none;" onchange="renderResults()">
+          <option value="all">All types</option>
+          <option value="scout">Free Assets</option>
+          <option value="affiliate">Affiliate</option>
+          <option value="content">Content</option>
+          <option value="arbitrage">Arbitrage</option>
+          <option value="service">Services</option>
+          <option value="invest">Investment</option>
+          <option value="lead">Lead Gen</option>
+          <option value="data">Data</option>
+        </select>
+        <div style="font-size:11px;color:var(--muted2);margin-left:10px;" id="rp-count">0 found</div>
+      </div>
+      <div class="opp-list" id="opp-list">
+        <div class="empty-state"><div class="ei">🤖</div>Deploy Nova to populate the feed</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WALLET -->
+  <div class="page" id="page-wallet">
+    <div class="wallet-hero">
+      <div>
+        <div class="wh-lbl">Total Earned via Nova</div>
+        <div class="wh-bal" id="wh-bal">$0.00 <span>USDT</span></div>
+        <div class="wh-sub" id="wh-sub">Add your wallet in Settings</div>
+      </div>
+      <button class="btn-launch" onclick="switchTab('settings',null)" style="padding:12px 20px;font-size:12px;">⚙ Edit Wallet</button>
+    </div>
+    <div class="wsec">YOUR WALLET</div>
+    <div id="wallet-display"></div>
+    <div class="wsec" style="margin-top:22px;">PAYMENT INSTRUCTIONS GENERATOR</div>
+    <div class="pay-gen">
+      <div class="pg-row">
+        <input id="pg-amount" class="pgi" type="number" placeholder="Amount in USDT" oninput="updatePayGen()"/>
+        <input id="pg-product" class="pgi" placeholder="Product / Service name" oninput="updatePayGen()"/>
+      </div>
+      <div class="pg-out" id="pg-out">Enter amount and product name to generate payment instructions.</div>
+      <button class="btn-act" style="margin-top:10px;" onclick="copyPayGen(this)">Copy Instructions</button>
+    </div>
+    <div class="wsec" style="margin-top:22px;">EARNINGS LOG</div>
+    <div id="tx-log"><div class="wempty"><div class="wempty-i">📋</div>No transactions yet.</div></div>
+  </div>
+
+  <!-- PLAYBOOK -->
+  <div class="page" id="page-playbook">
+    <div class="pb-grid" id="pb-grid"></div>
+  </div>
+
+  <!-- LOG -->
+  <div class="page" id="page-log">
+    <div class="terminal">
+      <div class="term-hdr">
+        <div class="tdots"><div class="td td1"></div><div class="td td2"></div><div class="td td3"></div></div>
+        <span style="margin-left:8px;">nova_agent — live log</span>
+        <span style="margin-left:auto;" id="log-count">0 events</span>
+      </div>
+      <div class="term-body" id="log-body">
+        <div class="tl"><span class="tlt">[boot]</span><span class="tla tls">SYSTEM</span><span class="tlm">Nova loaded. Complete setup to begin.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="page" id="page-settings">
+    <div class="scard">
+      <div class="sttl">👤 Identity & Voice</div>
+      <div class="sgrid">
+        <div class="field"><label>Name / Brand</label><input id="cfg-name" placeholder="Your name or brand"/></div>
+        <div class="field"><label>Niche / Topic</label><input id="cfg-niche" placeholder="What you post about"/></div>
+        <div class="field field-full"><label>Bio (content voice)</label><input id="cfg-bio" placeholder="Short bio — Nova writes content in this voice"/></div>
+      </div>
+    </div>
+    <div class="scard">
+      <div class="sttl">💸 USDT Wallet</div>
+      <div class="sgrid">
+        <div class="field"><label>Wallet Address <span class="req">REQUIRED</span></label><input id="cfg-wallet" placeholder="Your USDT wallet address"/></div>
+        <div class="field"><label>Network</label>
+          <select id="cfg-network">
+            <option value="trc">TRC20 (TRON) — Recommended</option>
+            <option value="erc">ERC20 (Ethereum)</option>
+            <option value="bep">BEP20 (BNB Chain)</option>
+            <option value="pol">Polygon</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="scard">
+      <div class="sttl">📱 Social Media Platforms</div>
+      <div class="sgrid">
+        <div class="field"><label>📱 TikTok Username</label><input id="cfg-tiktok" placeholder="@username"/></div>
+        <div class="field"><label>📸 Instagram Handle</label><input id="cfg-instagram" placeholder="@username"/></div>
+        <div class="field"><label>▶️ YouTube Channel</label><input id="cfg-youtube" placeholder="Channel name or URL"/></div>
+        <div class="field"><label>🐦 Twitter / X Handle</label><input id="cfg-twitter" placeholder="@username"/></div>
+        <div class="field"><label>💬 WhatsApp Number</label><input id="cfg-whatsapp" placeholder="+1234567890"/></div>
+        <div class="field"><label>💼 LinkedIn Profile</label><input id="cfg-linkedin" placeholder="linkedin.com/in/yourprofile"/></div>
+        <div class="field"><label>📘 Facebook Page</label><input id="cfg-facebook" placeholder="Page name or URL"/></div>
+        <div class="field"><label>📝 Blog / Blogger URL</label><input id="cfg-blog" placeholder="yourblog.blogspot.com"/></div>
+      </div>
+    </div>
+    <div class="scard">
+      <div class="sttl">💛 Monetization</div>
+      <div class="sgrid">
+        <div class="field field-full"><label>💛 Binance Referral Link</label><input id="cfg-binance" placeholder="https://binance.com/referral/..."/></div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+      <button class="btn-save" onclick="saveSettings()">💾 Save Settings</button>
+      <span class="toast" id="saved-toast">✓ Saved!</span>
+      <button class="btn-danger" onclick="resetAll()" style="margin-left:auto;">Reset Everything</button>
+    </div>
+  </div>
+
+</div></main>
+</div>
+
+<!-- Content Modal -->
+<div class="overlay" id="content-overlay">
+  <div class="content-modal">
+    <div class="cm-plat" id="cm-plat">CONTENT</div>
+    <div class="cm-ttl" id="cm-ttl">Generated</div>
+    <div class="cm-body" id="cm-body"></div>
+    <div class="cm-acts">
+      <button class="cm-copy" onclick="copyContent(this)">📋 Copy Content</button>
+      <button class="cm-vid-btn" id="vid-gen-btn" style="display:none;" onclick="launchVideo()">🎬 Generate Video (Screen Record This)</button>
+      <button class="cm-close" onclick="closeContent()">Close</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- VIDEO GENERATOR OVERLAY -->
+<div id="video-overlay">
+  <div id="video-screen">
+    <div class="vid-logo" id="vid-logo">Nova</div>
+    <div class="vid-counter" id="vid-counter">0s</div>
+    <div id="video-text"></div>
+    <div class="vid-progress" id="vid-progress" style="width:0%"></div>
+  </div>
+  <div class="vid-controls">
+    <button class="vid-btn" onclick="restartVideo()">↺ Restart</button>
+    <button class="vid-btn" onclick="closeVideo()">✕ Close</button>
+  </div>
+  <div class="vid-hint">📱 Screen record this video, then upload to YouTube Shorts</div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+// CONFIG
+// ══════════════════════════════════════
+let CFG = { name:'',niche:'',bio:'',wallet:'',network:'trc',tiktok:'',instagram:'',youtube:'',twitter:'',whatsapp:'',linkedin:'',facebook:'',blog:'',binance:'' };
+
+function loadCFG(){ try{ const s=localStorage.getItem('nova_cfg'); if(s) CFG={...CFG,...JSON.parse(s)}; }catch(e){} }
+function saveCFG(){ localStorage.setItem('nova_cfg',JSON.stringify(CFG)); }
+
+// ══════════════════════════════════════
+// AGENTS
+// ══════════════════════════════════════
+const AGENTS = [
+  { id:'scout',icon:'🔍',name:'SCOUT',cls:'tlb',role:'Finds free PLR/MRR assets to flip',
+    sys:`You are the Scout Agent. Find genuinely free, legally resellable digital assets: PLR software, MRR ebooks, CC0 content, public domain works. Respond ONLY with valid JSON, no markdown.`,
+    usr:(m,c)=>`Mission: ${m}\nNiche: ${c.niche}\nFind 3 opportunities. Return ONLY JSON:\n{"items":[{"type":"scout","title":"...","source":"platform name","description":"2-sentence pitch","license":"PLR/MRR/CC0","price":20,"effort":"low","timeToMoney":"1-3 days","monthlyPotential":150}]}`
+  },
+  { id:'affiliate',icon:'🔗',name:'AFFILIATE',cls:'tlp',role:'Real affiliate products perfect for YouTube Shorts',
+    sys:`You are the Affiliate Agent specialized in YouTube Shorts monetization. Find REAL affiliate programs and products that are easy to promote in 60-second short videos. Focus on: digital tools, apps, courses, crypto platforms, VPNs, hosting, SaaS tools. Each must have a real affiliate/referral program. Respond ONLY with valid JSON, no markdown, no explanation.`,
+    usr:(m,c)=>`Mission: ${m}\nNiche: ${c.niche}\nBinance ref: ${c.binance||'not set'}\nFind 3 affiliate products PERFECT for YouTube Shorts promotion. For each include the actual affiliate network or signup URL. Return ONLY JSON:\n{"items":[{"type":"affiliate","title":"Product name to promote","source":"affiliate network (e.g. ClickBank, ShareASale, Impact, direct program)","affiliateUrl":"signup URL for affiliate program","description":"exactly what the product does and why viewers would want it","commission":"% or $ per sale","price":0,"effort":"low","timeToMoney":"7-14 days","monthlyPotential":400,"shortsAngle":"one sentence hook idea for a YouTube Short about this"}]}`
+  },
+  { id:'content',icon:'✍️',name:'CONTENT',cls:'tlpk',role:'Content gaps to fill across platforms',
+    sys:`You are the Content Agent. Find content monetization opportunities. Respond ONLY with valid JSON.`,
+    usr:(m,c)=>`Mission: ${m}\nNiche: ${c.niche}\nPlatforms: TikTok=${c.tiktok||'none'}, Instagram=${c.instagram||'none'}, YouTube=${c.youtube||'none'}, Twitter=${c.twitter||'none'}, WhatsApp=${c.whatsapp||'none'}, LinkedIn=${c.linkedin||'none'}, FB=${c.facebook||'none'}, Blog=${c.blog||'none'}\nFind 3 opportunities. Return ONLY JSON:\n{"items":[{"type":"content","title":"Content product","source":"where to sell","description":"what content and who buys","price":40,"effort":"med","timeToMoney":"3-7 days","monthlyPotential":250}]}`
+  },
+  { id:'arbitrage',icon:'⚡',name:'ARBITRAGE',cls:'tla2',role:'Price gaps between platforms to exploit',
+    sys:`You are the Arbitrage Agent. Find buy-low sell-high opportunities between platforms. Respond ONLY with valid JSON.`,
+    usr:(m,c)=>`Mission: ${m}\nNiche: ${c.niche}\nFind 3 opportunities. Return ONLY JSON:\n{"items":[{"type":"arbitrage","title":"Opportunity","source":"buy here → sell here","description":"the gap and how to exploit","price":55,"effort":"med","timeToMoney":"2-5 days","monthlyPotential":400}]}`
+  },
+  { id:'service',icon:'🛠️',name:'SERVICE',cls:'tlg',role:'AI-powered services to sell to businesses',
+    sys:`You are the Service Agent. Design AI-powered productized services to sell. Respond ONLY with valid JSON.`,
+    usr:(m,c)=>`Mission: ${m}\nNiche: ${c.niche}\nFind 3 service products. Return ONLY JSON:\n{"items":[{"type":"service","title":"Service","source":"Fiverr/Upwork/direct","description":"what you deliver and to whom","price":100,"effort":"med","timeToMoney":"1-7 days","monthlyPotential":700}]}`
+  },
+  { id:'invest',icon:'📈',name:'INVEST',cls:'tlr',role:'DeFi yields and passive crypto income',
+    sys:`You are the Investment Agent. Find passive crypto income: staking, pools, lending. Be realistic. Respond ONLY with valid JSON.`,
+    usr:(m,c)=>`Mission: ${m}\nFind 3 opportunities. Return ONLY JSON:\n{"items":[{"type":"invest","title":"Opportunity","source":"platform","description":"how it works","price":50,"effort":"low","timeToMoney":"ongoing","monthlyPotential":180,"apy":"8%","risk":"med"}]}`
+  },
+  { id:'lead',icon:'🎯',name:'LEAD GEN',cls:'tlp',role:'Lead funnels to sell to businesses',
+    sys:`You are the Lead Generation Agent. Find opportunities to generate and sell leads. Respond ONLY with valid JSON.`,
+    usr:(m,c)=>`Mission: ${m}\nNiche: ${c.niche}\nFind 3 opportunities. Return ONLY JSON:\n{"items":[{"type":"lead","title":"Lead opportunity","source":"channel","description":"what leads and who buys","price":80,"effort":"high","timeToMoney":"14-30 days","monthlyPotential":500}]}`
+  },
+  { id:'data',icon:'🗄️',name:'DATA',cls:'tlb',role:'Public data to package and sell',
+    sys:`You are the Data Agent. Find public data to clean and sell as products. Respond ONLY with valid JSON.`,
+    usr:(m,c)=>`Mission: ${m}\nNiche: ${c.niche}\nFind 3 opportunities. Return ONLY JSON:\n{"items":[{"type":"data","title":"Data product","source":"source → sell on","description":"what data and buyer","price":70,"effort":"high","timeToMoney":"7-21 days","monthlyPotential":350}]}`
+  }
+];
+
+const CONTENT_TYPES = [
+  { id:'tiktok',   icon:'📱', label:'TikTok Script',       plat:'📱 TIKTOK SCRIPT',         need:(c)=>c.tiktok },
+  { id:'instagram',icon:'📸', label:'Instagram Caption',   plat:'📸 INSTAGRAM CAPTION',      need:(c)=>c.instagram },
+  { id:'youtube',  icon:'▶️', label:'YouTube Shorts',      plat:'▶️ YOUTUBE SHORTS SCRIPT',   need:(c)=>c.youtube },
+  { id:'twitter',  icon:'🐦', label:'Twitter/X Thread',    plat:'🐦 TWITTER/X THREAD',       need:(c)=>c.twitter },
+  { id:'whatsapp', icon:'💬', label:'WhatsApp Broadcast',  plat:'💬 WHATSAPP BROADCAST',     need:(c)=>c.whatsapp },
+  { id:'linkedin', icon:'💼', label:'LinkedIn Post',       plat:'💼 LINKEDIN POST',          need:(c)=>c.linkedin },
+  { id:'facebook', icon:'📘', label:'Facebook Post',       plat:'📘 FACEBOOK POST',          need:(c)=>c.facebook },
+  { id:'blog',     icon:'📝', label:'Blog Article',        plat:'📝 BLOG ARTICLE',           need:(c)=>c.blog },
+  { id:'payment',  icon:'💸', label:'Payment Instructions',plat:'💸 PAYMENT INSTRUCTIONS',   need:(c)=>c.wallet },
+];
+
+// ══════════════════════════════════════
+// STATE
+// ══════════════════════════════════════
+let selAgents = new Set(AGENTS.map(a=>a.id));
+let allOpps = [];
+let contentCache = {};
+let transactions = [];
+let earned=0, monthly=0, found=0, vetted=0, listed=0, logCount=0;
+let curContent = '';
+
+const API = 'https://api.anthropic.com/v1/messages';
+
+// ══════════════════════════════════════
+// SETUP
+// ══════════════════════════════════════
+function startApp(){
+  const name=document.getElementById('s-name').value.trim();
+  const niche=document.getElementById('s-niche').value.trim();
+  const wallet=document.getElementById('s-wallet').value.trim();
+  if(!name){ alert('Please enter your name or brand name.'); return; }
+  if(!niche){ alert('Please enter your niche.'); return; }
+  if(!wallet){ alert('Please enter your USDT wallet address.'); return; }
+  CFG.name=name; CFG.niche=niche;
+  CFG.bio=document.getElementById('s-bio').value.trim();
+  CFG.wallet=wallet; CFG.network=document.getElementById('s-network').value;
+  CFG.tiktok=document.getElementById('s-tiktok').value.trim();
+  CFG.instagram=document.getElementById('s-instagram').value.trim();
+  CFG.youtube=document.getElementById('s-youtube').value.trim();
+  CFG.twitter=document.getElementById('s-twitter').value.trim();
+  CFG.whatsapp=document.getElementById('s-whatsapp').value.trim();
+  CFG.linkedin=document.getElementById('s-linkedin').value.trim();
+  CFG.facebook=document.getElementById('s-facebook').value.trim();
+  CFG.blog=document.getElementById('s-blog').value.trim();
+  CFG.binance=document.getElementById('s-binance').value.trim();
+  saveCFG(); launch();
+}
+function loadDemo(){
+  CFG={ name:'FreeStuffDaily', niche:'free digital products & crypto',
+    bio:'I find the best free tools and digital assets — you only pay a small USDT fee',
+    wallet:'TXxXxXxXxXxXxXxXxXxXxXxXxXxXxXx', network:'trc',
+    tiktok:'@freestuffdaily', instagram:'@freestuffdaily', youtube:'FreeStuffDaily',
+    twitter:'@freestuffdaily', whatsapp:'+1234567890', linkedin:'freestuffdaily',
+    facebook:'FreeStuffDaily Page', blog:'freestuffdaily.blogspot.com',
+    binance:'https://www.binance.com/referral/demo'
+  };
+  saveCFG(); launch();
+}
+function launch(){
+  document.getElementById('setup-screen').classList.add('hidden');
+  document.getElementById('app').classList.add('visible');
+  initApp();
+}
+
+// ══════════════════════════════════════
+// INIT
+// ══════════════════════════════════════
+function initApp(){
+  try{ transactions=JSON.parse(localStorage.getItem('nova_txs')||'[]'); }catch(e){ transactions=[]; }
+  renderProfile(); buildAgentToggles(); buildPipes(); buildPlaybook(); populateSettings(); renderWallet();
+  log('SYSTEM',`Nova ready for ${CFG.name} · Niche: ${CFG.niche}`,'tls');
+  if(CFG.tiktok) log('SYSTEM',`TikTok: ${CFG.tiktok}`,'tls');
+  if(CFG.instagram) log('SYSTEM',`Instagram: ${CFG.instagram}`,'tls');
+  if(CFG.youtube) log('SYSTEM',`YouTube: ${CFG.youtube}`,'tls');
+  if(CFG.twitter) log('SYSTEM',`Twitter/X: ${CFG.twitter}`,'tls');
+  if(CFG.whatsapp) log('SYSTEM',`WhatsApp: ${CFG.whatsapp}`,'tls');
+  if(CFG.linkedin) log('SYSTEM',`LinkedIn: ${CFG.linkedin}`,'tls');
+  if(CFG.facebook) log('SYSTEM',`Facebook: ${CFG.facebook}`,'tls');
+  if(CFG.blog) log('SYSTEM',`Blog: ${CFG.blog}`,'tls');
+  if(CFG.wallet) log('SYSTEM',`Wallet: ${CFG.wallet.slice(0,10)}... (${CFG.network.toUpperCase()})`,'tls');
+  updateStats();
+}
+
+function renderProfile(){
+  document.getElementById('pb-name').textContent = CFG.name||'Nova User';
+  document.getElementById('pb-niche').textContent = CFG.niche||'Configure in Settings';
+  const links = document.getElementById('pb-links');
+  links.innerHTML='';
+  [{k:'tiktok',i:'📱',l:'TikTok'},{k:'instagram',i:'📸',l:'Instagram'},{k:'youtube',i:'▶️',l:'YouTube'},{k:'twitter',i:'🐦',l:'Twitter/X'},{k:'whatsapp',i:'💬',l:'WhatsApp'},{k:'linkedin',i:'💼',l:'LinkedIn'},{k:'facebook',i:'📘',l:'Facebook'},{k:'blog',i:'📝',l:'Blog'},{k:'binance',i:'💛',l:'Binance'},{k:'wallet',i:'💸',l:'Wallet'}]
+  .forEach(p=>{ const s=document.createElement('span'); s.className='pb-chip'+(CFG[p.k]?' on':''); s.textContent=`${p.i} ${p.l}`; links.appendChild(s); });
+}
+
+// ══════════════════════════════════════
+// TOGGLES + PIPELINE
+// ══════════════════════════════════════
+function buildAgentToggles(){
+  const g=document.getElementById('agent-sel-grid'); g.innerHTML='';
+  AGENTS.forEach(a=>{
+    const d=document.createElement('div'); d.className='ag-toggle sel'; d.dataset.id=a.id;
+    d.innerHTML=`<div class="ag-hdr"><div class="ag-ico">${a.icon}</div><div class="ag-chk">✓</div></div><div class="ag-name">${a.name}</div><div class="ag-role">${a.role}</div>`;
+    d.onclick=()=>{ if(selAgents.has(a.id)){selAgents.delete(a.id);d.classList.remove('sel');}else{selAgents.add(a.id);d.classList.add('sel');} };
+    g.appendChild(d);
+  });
+}
+function buildPipes(){
+  ['pipe-mini','pipe-full'].forEach(cid=>{
+    const el=document.getElementById(cid); el.innerHTML='';
+    AGENTS.forEach(a=>{
+      const d=document.createElement('div'); d.className='ac skip'; d.id=`ac-${cid}-${a.id}`;
+      d.innerHTML=`<div class="ac-ico">${a.icon}</div><div class="ac-tag" style="color:${aColor(a.id)}">${a.name}</div><div class="ac-role">${a.role}</div><span class="ac-stat si" id="as-${cid}-${a.id}">IDLE</span><div class="ac-res" id="ar-${cid}-${a.id}"></div>`;
+      el.appendChild(d);
+    });
+  });
+}
+function aColor(id){ return {scout:'var(--blue)',affiliate:'var(--purple)',content:'var(--pink)',arbitrage:'var(--amber)',service:'var(--g)',invest:'var(--red)',lead:'var(--purple)',data:'var(--blue)'}[id]||'var(--g)'; }
+function setAS(id,state,res=''){
+  ['pipe-mini','pipe-full'].forEach(cid=>{
+    const card=document.getElementById(`ac-${cid}-${id}`); const stat=document.getElementById(`as-${cid}-${id}`); const r=document.getElementById(`ar-${cid}-${id}`);
+    if(!card)return;
+    card.className='ac'+(state==='running'?' run':state==='done'?' done':state==='skip'?' skip':'');
+    stat.className='ac-stat '+{idle:'si',running:'sr',done:'sd',skip:'sk',error:'se'}[state]||'si';
+    stat.textContent=state.toUpperCase();
+    if(res&&r) r.textContent=res;
+  });
+}
+
+// ══════════════════════════════════════
+// LOG
+// ══════════════════════════════════════
+function ts(){ const n=new Date(); return`[${String(n.getMinutes()).padStart(2,'0')}:${String(n.getSeconds()).padStart(2,'0')}]`; }
+function log(agent,msg,cls='tls'){
+  logCount++;
+  const b=document.getElementById('log-body');
+  const d=document.createElement('div'); d.className='tl';
+  d.innerHTML=`<span class="tlt">${ts()}</span><span class="tla tl${cls.replace('tl','')}">${agent.slice(0,10).padEnd(10)}</span><span class="tlm">${msg}</span>`;
+  b.appendChild(d); b.scrollTop=b.scrollHeight;
+  document.getElementById('log-count').textContent=`${logCount} events`;
+}
+
+// ══════════════════════════════════════
+// CLAUDE
+// ══════════════════════════════════════
+async function claude(system,user){
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1200,system,messages:[{role:'user',content:user}]})});
+  const d=await r.json(); if(d.error)throw new Error(d.error.message);
+  return d.content.map(b=>b.text||'').join('');
+}
+function parseJ(t){ return JSON.parse(t.replace(/```json|```/g,'').trim()); }
+
+// ══════════════════════════════════════
+// LAUNCH
+// ══════════════════════════════════════
+function updateStats(){
+  document.getElementById('s-found').textContent=found;
+  document.getElementById('s-vetted').textContent=vetted;
+  document.getElementById('s-listed').textContent=listed;
+  document.getElementById('s-earned').textContent=`$${earned}`;
+  document.getElementById('s-agents').textContent=selAgents.size;
+  document.getElementById('s-monthly').textContent=`$${monthly}`;
+  document.getElementById('h-earned').textContent=`$${earned}`;
+  document.getElementById('h-streams').textContent=listed;
+  document.getElementById('rp-count').textContent=`${allOpps.length} found`;
+}
+
+async function launchAll(){
+  if(!selAgents.size){alert('Select at least one agent.');return;}
+  const mission=document.getElementById('mission-input').value.trim(); if(!mission)return;
+  document.getElementById('launch-btn').disabled=true;
+  document.getElementById('launch-status').textContent='Running...';
+  allOpps=[];contentCache={};found=vetted=listed=monthly=0; updateStats(); renderResults();
+  const active=AGENTS.filter(a=>selAgents.has(a.id));
+  let step=0;
+  const setP=()=>{ step++; document.getElementById('prog-fill').style.width=`${Math.round(step/active.length*100)}%`; };
+  AGENTS.forEach(a=>setAS(a.id,selAgents.has(a.id)?'idle':'skip'));
+  log('NOVA',`Deploying ${active.length} agents for ${CFG.name}...`,'tlg');
+  const runs=active.map(ag=>runAgent(ag,mission).then(items=>{setP();return items;}));
+  const res=await Promise.allSettled(runs);
+  res.forEach(r=>{ if(r.status==='fulfilled'&&r.value){ allOpps.push(...r.value); found+=r.value.length; vetted+=r.value.length; monthly+=r.value.reduce((s,o)=>s+(o.monthlyPotential||0),0); }});
+  updateStats(); renderResults();
+  document.getElementById('prog-fill').style.width='100%';
+  document.getElementById('launch-btn').disabled=false;
+  document.getElementById('launch-status').textContent=`✓ ${allOpps.length} opportunities found`;
+  log('NOVA',`Mission complete. ${allOpps.length} opportunities ready.`,'tlg');
+  setTimeout(()=>switchTab('results',null),700);
+}
+
+async function runAgent(agent,mission){
+  setAS(agent.id,'running'); log(agent.name,'Scanning...',agent.cls);
+  try{
+    const txt=await claude(agent.sys,agent.usr(mission,CFG));
+    const items=(parseJ(txt).items||[]).map(item=>({...item,agentId:agent.id,listed:false}));
+    log(agent.name,`Found ${items.length} opportunities`,agent.cls);
+    items.forEach(it=>log(agent.name,`  → ${it.title} | ${it.price} USDT`,agent.cls));
+    setAS(agent.id,'done',`${items.length} found`); return items;
+  }catch(e){ log(agent.name,`Error: ${e.message}`,agent.cls); setAS(agent.id,'error'); return []; }
+}
+
+// ══════════════════════════════════════
+// RENDER RESULTS
+// ══════════════════════════════════════
+const BM={scout:'b-scout',affiliate:'b-affiliate',content:'b-content',arbitrage:'b-arbitrage',service:'b-service',invest:'b-invest',lead:'b-lead',data:'b-data'};
+const TL={scout:'🔍 FREE ASSET',affiliate:'🔗 AFFILIATE',content:'✍️ CONTENT',arbitrage:'⚡ ARBITRAGE',service:'🛠️ SERVICE',invest:'📈 INVEST',lead:'🎯 LEAD GEN',data:'🗄️ DATA'};
+
+function renderResults(){
+  const filter=document.getElementById('filter-type').value;
+  const list=document.getElementById('opp-list');
+  const filtered=filter==='all'?allOpps:allOpps.filter(o=>o.type===filter);
+  document.getElementById('rp-count').textContent=`${filtered.length} found`;
+  if(!filtered.length){ list.innerHTML=`<div class="empty-state"><div class="ei">🤖</div>No opportunities yet — deploy Nova first</div>`; return; }
+  list.innerHTML='';
+  filtered.forEach((opp)=>{
+    const ri=allOpps.indexOf(opp);
+    const gc=contentCache[ri]||{};
+    const avail=CONTENT_TYPES.filter(ct=>ct.need(CFG)||ct.id==='payment');
+    const btns=avail.map(ct=>`<div class="co-btn${gc[ct.id]?' gen':''}" id="co-${ri}-${ct.id}" onclick="genContent(${ri},'${ct.id}')"><div class="co-ico">${ct.icon}</div><div class="co-lbl">${ct.label}</div><div class="co-ok">✓ Ready</div></div>`).join('');
+    const card=document.createElement('div'); card.className='opp-card';
+    card.innerHTML=`<div class="opp-top">
+      <div><span class="badge ${BM[opp.type]||'b-scout'}">${TL[opp.type]||opp.type}</span><div class="opp-ttl">${opp.title}</div><div class="opp-desc">${opp.description}</div><div class="opp-meta">Source: ${opp.source||'—'} · Effort: ${opp.effort||'med'} · Time to $: ${opp.timeToMoney||'varies'}</div></div>
+      <div class="opp-r"><div class="opp-price">${opp.price}<small> USDT</small></div><div class="opp-mo">~$${opp.monthlyPotential||0}/mo</div>${opp.listed?`<div class="btn-done">✓ ACTIVE</div>`:`<button class="btn-act" onclick="markListed(${ri})">Activate ▸</button>`}</div>
+    </div><div class="content-btns">${btns}</div>`;
+    list.appendChild(card);
+  });
+}
+
+// ══════════════════════════════════════
+// CONTENT GENERATION
+// ══════════════════════════════════════
+const netL={trc:'TRC20 (TRON)',erc:'ERC20 (Ethereum)',bep:'BEP20 (BNB Chain)',pol:'Polygon'};
+
+async function genContent(ri,platform){
+  const opp=allOpps[ri]; if(!opp)return;
+  if(contentCache[ri]?.[platform]){ showContent(platform,opp.title,contentCache[ri][platform]); return; }
+  const btn=document.getElementById(`co-${ri}-${platform}`);
+  if(btn){ btn.style.opacity='.5'; btn.querySelector('.co-lbl').textContent='Generating...'; }
+  const nw=netL[CFG.network]||'TRC20';
+  const prompts={
+    tiktok:{
+      s:`You are a viral TikTok content creator specializing in finance and digital products.`,
+      u:`Write a TikTok video script for ${CFG.name} (${CFG.tiktok||'@user'}) about:\nProduct: ${opp.title}\nDescription: ${opp.description}\nPrice: ${opp.price} USDT\nNiche: ${CFG.niche}\n\nFormat:\n🎬 HOOK (0-3 sec — must stop scroll)\n📹 CONTENT (3-45 sec — show the value clearly)\n📲 CTA (send ${opp.price} USDT to ${CFG.wallet||'[wallet]'} via ${nw})\n#️⃣ HASHTAGS (10 relevant tags)\n\nNatural tone, not salesy.`
+    },
+    instagram:{
+      s:`You are an Instagram content strategist who creates posts and reels that drive engagement and sales.`,
+      u:`Write Instagram content for ${CFG.name} (${CFG.instagram||'@user'}) about:\nProduct: ${opp.title}\nDescription: ${opp.description}\nPrice: ${opp.price} USDT\nNiche: ${CFG.niche}\n\nProvide:\n📸 CAPTION (compelling, emoji-rich, 150-200 words)\n📖 STORY SCRIPT (5 slides: hook, problem, solution, proof, CTA)\n💬 CTA: DM or send ${opp.price} USDT to ${CFG.wallet||'[wallet]'} via ${nw}\n#️⃣ HASHTAGS (25-30 niche + broad tags)`
+    },
+    youtube:{
+      s:`You are a YouTube Shorts scriptwriter. You write viral 45-60 second scripts for affiliate product promotion. Your scripts are direct, punchy, conversational — not corporate. They follow the proven Shorts formula: Hook (grab attention in 3 sec) → Problem (relate to viewer) → Solution (the product) → Proof (result or benefit) → CTA (affiliate link in description). You ALWAYS write word-for-word scripts the creator can read directly to camera.`,
+      u:`Write a complete YouTube SHORT script for ${CFG.name} (channel: ${CFG.youtube||'my channel'}) promoting:\nProduct: ${opp.title}\nWhat it does: ${opp.description}\nAffiliate angle: ${opp.shortsAngle||opp.description}\nNiche: ${CFG.niche}\n${opp.affiliateUrl ? 'Affiliate link: '+opp.affiliateUrl : ''}\n\nProvide ALL of these:\n\n🎬 SHORT TITLE (under 60 chars, curiosity + benefit, good for SEO)\n\n🎙️ WORD-FOR-WORD SCRIPT (45-60 seconds when read aloud):\n[0-3 sec] HOOK: One shocking/curious sentence to stop the scroll\n[3-15 sec] PROBLEM: Relate to the viewer pain this solves\n[15-40 sec] SOLUTION: Explain the product clearly and simply\n[40-55 sec] PROOF/BENEFIT: One result or key benefit\n[55-60 sec] CTA: "Link in description" or "Comment X and I'll send it"\n\n📋 VIDEO DESCRIPTION (for YouTube, include affiliate link placeholder, 100 words max):\n- Hook sentence\n- What the product does\n- Affiliate link: ${opp.affiliateUrl||'[YOUR AFFILIATE LINK]'}\n- 3-5 relevant hashtags including #Shorts\n\n🏷️ TAGS: 10 tags (mix of niche + broad + #Shorts)\n\n💡 THUMBNAIL TEXT: 3-5 bold words for the thumbnail overlay`
+    },
+    twitter:{
+      s:`You are a Twitter/X growth expert who writes viral threads that drive sales and followers.`,
+      u:`Write a Twitter/X thread for ${CFG.name} (${CFG.twitter||'@user'}) about:\nProduct: ${opp.title}\nDescription: ${opp.description}\nPrice: ${opp.price} USDT\nNiche: ${CFG.niche}\n${CFG.binance?`Binance ref: ${CFG.binance}`:''}\n\nWrite 6-8 tweets:\nTweet 1: Viral hook (makes people stop)\nTweets 2-6: Value, explanation, proof\nTweet 7: CTA — send ${opp.price} USDT to ${CFG.wallet||'[wallet]'} via ${nw}\nTweet 8: Ask to retweet\n\nMax 280 chars each. Number them.`
+    },
+    whatsapp:{
+      s:`You are a WhatsApp marketing expert who writes broadcast messages that feel personal and get replies.`,
+      u:`Write WhatsApp messages for ${CFG.name} about:\nProduct: ${opp.title}\nDescription: ${opp.description}\nPrice: ${opp.price} USDT\nNiche: ${CFG.niche}\n\nProvide:\n📲 BROADCAST MESSAGE (short, conversational, 100-150 words, emoji, feels like a trusted contact)\n💬 FOLLOW-UP (for people who reply with interest)\n💸 PAYMENT MESSAGE (send ${opp.price} USDT to ${CFG.wallet||'[wallet]'} via ${nw}, then send screenshot)\n\nFriendly tone, not spammy.`
+    },
+    linkedin:{
+      s:`You are a LinkedIn content expert who writes professional posts that attract B2B buyers and build authority.`,
+      u:`Write a LinkedIn post for ${CFG.name} (${CFG.linkedin||'profile'}) about:\nProduct: ${opp.title}\nDescription: ${opp.description}\nPrice: ${opp.price} USDT\nNiche: ${CFG.niche}\n\n💼 POST (200-300 words, storytelling format, line breaks, no "excited to share")\nOpening: bold hook line\nMiddle: value, who it's for, results\nCTA: DM or pay ${opp.price} USDT to ${CFG.wallet||'[wallet]'} via ${nw}\n#️⃣ 5 professional hashtags`
+    },
+    facebook:{
+      s:`You are a Facebook marketing expert who writes posts that generate real engagement and sales.`,
+      u:`Write a Facebook post for "${CFG.facebook||CFG.name}" about:\nProduct: ${opp.title}\nDescription: ${opp.description}\nPrice: ${opp.price} USDT\nNiche: ${CFG.niche}\n${CFG.binance?`Binance ref: ${CFG.binance}`:''}\n\nInclude:\n- Attention-grabbing opening\n- Value explanation (why worth ${opp.price} USDT)\n- Payment CTA: send ${opp.price} USDT to ${CFG.wallet||'[wallet]'} via ${nw}\n- 5 hashtags\n- Emoji for engagement`
+    },
+    blog:{
+      s:`You are an SEO blog writer who writes articles that rank on Google and convert readers into buyers.`,
+      u:`Write a full blog article for ${CFG.blog||'a blog'} by ${CFG.name}:\nTopic: ${opp.title}\nDescription: ${opp.description}\nPrice: ${opp.price} USDT\nNiche: ${CFG.niche}\nAuthor: ${CFG.bio||CFG.name}\n\n1. SEO title with keywords\n2. Intro — hook in 2-3 sentences\n3. What it is and why valuable\n4. Who it's for\n5. How to get it (pay ${opp.price} USDT to ${CFG.wallet||'[wallet]'} via ${nw} → screenshot → 24h delivery)\n6. FAQ (3 questions)\n7. Conclusion with CTA\n${CFG.binance?`8. Mention: new to crypto? Use ${CFG.binance}`:''}\n500-700 words.`
+    },
+    payment:{
+      s:`You write clear, professional USDT payment instructions that prevent buyer mistakes.`,
+      u:`Write complete payment instructions for:\nProduct: ${opp.title}\nSeller: ${CFG.name}\nPrice: ${opp.price} USDT\nWallet: ${CFG.wallet||'[YOUR WALLET]'}\nNetwork: ${nw}\n\n1. Step-by-step numbered guide\n2. ⚠️ Network warning (wrong network = lost funds)\n3. After paying: send tx screenshot\n4. Delivery timeline\n5. Contact line\n\nClear enough for a crypto beginner.`
+    }
+  };
+  try{
+    const p=prompts[platform]; if(!p)return;
+    const content=await claude(p.s,p.u);
+    if(!contentCache[ri]) contentCache[ri]={};
+    contentCache[ri][platform]=content;
+    const b=document.getElementById(`co-${ri}-${platform}`);
+    if(b){ b.classList.add('gen'); b.style.opacity='1'; b.querySelector('.co-lbl').textContent=CONTENT_TYPES.find(c=>c.id===platform)?.label||platform; }
+    log('CONTENT',`Generated ${platform} content for "${opp.title}"`,'tlpk');
+    showContent(platform,opp.title,content);
+  }catch(e){
+    log('CONTENT',`Error: ${e.message}`,'tlpk');
+    const b=document.getElementById(`co-${ri}-${platform}`);
+    if(b){ b.style.opacity='1'; b.querySelector('.co-lbl').textContent=CONTENT_TYPES.find(c=>c.id===platform)?.label||platform; }
+  }
+}
+
+function showContent(platform,title,content){
+  const plats={tiktok:'📱 TIKTOK SCRIPT',instagram:'📸 INSTAGRAM CAPTION',youtube:'▶️ YOUTUBE SHORTS SCRIPT',twitter:'🐦 TWITTER/X THREAD',whatsapp:'💬 WHATSAPP BROADCAST',linkedin:'💼 LINKEDIN POST',facebook:'📘 FACEBOOK POST',blog:'📝 BLOG ARTICLE',payment:'💸 PAYMENT INSTRUCTIONS'};
+  document.getElementById('cm-plat').textContent=plats[platform]||platform.toUpperCase();
+  document.getElementById('cm-ttl').textContent=title;
+  document.getElementById('cm-body').textContent=content;
+  curContent=content; curPlatform=platform; curTitle=title;
+  const vidBtn=document.getElementById('vid-gen-btn');
+  if(vidBtn) vidBtn.style.display=(platform==='youtube')?'flex':'none';
+  document.getElementById('content-overlay').classList.add('open');
+}
+function closeContent(){ document.getElementById('content-overlay').classList.remove('open'); }
+function copyContent(btn){ navigator.clipboard.writeText(curContent); btn.textContent='✓ Copied!'; setTimeout(()=>btn.textContent='📋 Copy Content',2000); }
+
+function markListed(ri){
+  allOpps[ri].listed=true; listed++;
+  earned+=parseInt(allOpps[ri].price)||0;
+  const tx={id:Date.now().toString(),product:allOpps[ri].title,amount:allOpps[ri].price||0,ts:Date.now(),type:allOpps[ri].type};
+  transactions.push(tx);
+  localStorage.setItem('nova_txs',JSON.stringify(transactions));
+  updateStats(); renderResults(); renderWallet();
+  log('NOVA',`Activated: "${allOpps[ri].title}" — logged ${allOpps[ri].price} USDT`,'tlg');
+}
+
+// ══════════════════════════════════════
+// WALLET
+// ══════════════════════════════════════
+const NM={trc:{l:'TRC20',e:'🔴',c:'ntrc',d:'trc'},erc:{l:'ERC20',e:'🔷',c:'nerc',d:'erc'},bep:{l:'BEP20',e:'🟡',c:'nbep',d:'bep'},pol:{l:'Polygon',e:'🟣',c:'npol',d:'pol'}};
+function renderWallet(){
+  const total=transactions.reduce((s,t)=>s+(t.amount||0),0);
+  document.getElementById('wh-bal').innerHTML=`$${total.toFixed(2)} <span>USDT</span>`;
+  document.getElementById('wh-sub').textContent=CFG.wallet?`${(CFG.network||'trc').toUpperCase()} · ${transactions.length} transaction${transactions.length!==1?'s':''}`:'Add wallet in Settings';
+  document.getElementById('h-earned').textContent=`$${total.toFixed(2)}`;
+  const wd=document.getElementById('wallet-display');
+  if(!CFG.wallet){ wd.innerHTML=`<div class="wempty"><div class="wempty-i">👛</div>No wallet configured. Go to ⚙ Settings to add your USDT address.</div>`; }
+  else{
+    const m=NM[CFG.network]||NM.trc;
+    wd.innerHTML=`<div class="wcard">
+      <div class="wdot ${m.d}">${m.e}</div>
+      <div>
+        <div class="wname">${CFG.name}'s Wallet <span style="font-size:9px;background:rgba(0,255,163,.1);color:var(--g);padding:2px 8px;border-radius:4px;margin-left:4px;letter-spacing:1px;">DEFAULT</span></div>
+        <div class="waddr">${CFG.wallet}</div>
+        <span class="wnet ${m.c}">${m.l}</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;">
+        <div class="wbal">$${total.toFixed(2)}</div>
+        <div class="wearn">via Nova</div>
+        <button class="btn-wc" onclick="navigator.clipboard.writeText('${CFG.wallet}');this.textContent='Copied ✓';setTimeout(()=>this.textContent='Copy',2000)">Copy</button>
+      </div>
+    </div>`;
+  }
+  const tl=document.getElementById('tx-log');
+  if(!transactions.length){ tl.innerHTML=`<div class="wempty"><div class="wempty-i">📋</div>No transactions yet. Activate an opportunity to log earnings.</div>`; }
+  else{ tl.innerHTML=''; [...transactions].reverse().forEach(tx=>{ const r=document.createElement('div'); r.className='tx-row'; r.innerHTML=`<div style="font-size:16px;">💸</div><div class="tx-info"><div class="tx-ttl">${tx.product}</div><div class="tx-meta">${new Date(tx.ts).toLocaleString()}</div></div><div class="tx-amt">+$${tx.amount} USDT</div>`; tl.appendChild(r); }); }
+  updatePayGen();
+}
+
+function updatePayGen(){
+  const amt=document.getElementById('pg-amount')?.value;
+  const prod=document.getElementById('pg-product')?.value?.trim();
+  const out=document.getElementById('pg-out'); if(!out)return;
+  if(!CFG.wallet||!amt||!prod){ out.textContent='Enter amount and product name to generate payment instructions.'; out.classList.remove('filled'); return; }
+  const m=NM[CFG.network]||NM.trc;
+  out.textContent=`💸 PAYMENT — ${prod}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Seller:   ${CFG.name}
+Amount:   ${amt} USDT
+Network:  ${m.l} ${m.e}
+Address:  ${CFG.wallet}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+HOW TO PAY:
+1. Open Binance / Trust Wallet / OKX
+2. Go to Send / Withdraw → USDT
+3. Select ${m.l} network ⚠️
+4. Paste address: ${CFG.wallet}
+5. Enter amount: ${amt} USDT
+6. Confirm and send
+7. Screenshot your tx → send to ${CFG.name}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+⚠️ IMPORTANT: Always select ${m.l} network.
+Wrong network = funds lost and cannot be recovered.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Delivery within 24h of confirmed payment.`;
+  out.classList.add('filled');
+}
+function copyPayGen(btn){ navigator.clipboard.writeText(document.getElementById('pg-out').textContent); btn.textContent='✓ Copied!'; setTimeout(()=>btn.textContent='Copy Instructions',2000); }
+
+// ══════════════════════════════════════
+// SETTINGS
+// ══════════════════════════════════════
+function populateSettings(){
+  ['name','niche','bio','wallet','tiktok','instagram','youtube','twitter','whatsapp','linkedin','facebook','blog','binance'].forEach(k=>{ const el=document.getElementById(`cfg-${k}`); if(el) el.value=CFG[k]||''; });
+  const nw=document.getElementById('cfg-network'); if(nw) nw.value=CFG.network||'trc';
+}
+function saveSettings(){
+  ['name','niche','bio','wallet','tiktok','instagram','youtube','twitter','whatsapp','linkedin','facebook','blog','binance'].forEach(k=>{ const el=document.getElementById(`cfg-${k}`); if(el) CFG[k]=el.value.trim(); });
+  const nw=document.getElementById('cfg-network'); if(nw) CFG.network=nw.value;
+  saveCFG(); renderProfile(); renderWallet(); renderResults();
+  const t=document.getElementById('saved-toast'); t.style.display='inline'; setTimeout(()=>t.style.display='none',3000);
+  log('SYSTEM','Settings saved — Nova updated.','tls');
+}
+function resetAll(){ if(!confirm('Reset everything? All settings and transactions will be cleared.'))return; localStorage.clear(); location.reload(); }
+
+// ══════════════════════════════════════
+// PLAYBOOK
+// ══════════════════════════════════════
+const PLAYS=[
+  {n:1,title:'PLR Flip → USDT',desc:'Grab free PLR ebooks/software → post on Telegram crypto groups → sell for 5-15 USDT. Zero cost, zero skills.',badge:'b-scout',pot:'$100-500/mo',time:'Day 1'},
+  {n:2,title:'TikTok Freebie Funnel',desc:'Nova writes TikTok scripts: "5 free tools this week". Viewers visit your blog, buy the bundle in USDT.',badge:'b-content',pot:'$200-800/mo',time:'Week 1'},
+  {n:3,title:'Binance Referral Posts',desc:'Nova writes TikTok + Facebook posts with your Binance referral embedded. Post daily, earn per signup.',badge:'b-affiliate',pot:'$100-600/mo',time:'Day 2'},
+  {n:4,title:'Facebook USDT Shop',desc:'Post "FREE [tool] — grab the bundle for $3 USDT". Nova writes every post. Your Facebook page is your store.',badge:'b-content',pot:'$150-400/mo',time:'Day 1'},
+  {n:5,title:'AI Service Seller',desc:'Nova designs AI service packages (chatbot setup, social posts, SEO). You post the package, buyers pay USDT.',badge:'b-service',pot:'$300-1500/mo',time:'Week 1'},
+  {n:6,title:'Blog SEO Income',desc:'Nova writes 1 full blog post per opportunity. Google traffic builds over 60-90 days. Pure passive income.',badge:'b-content',pot:'$50-400/mo',time:'Month 1-2'},
+  {n:7,title:'Fiverr Arbitrage',desc:'Buy cheap Fiverr gigs ($5) → resell to your audience at 3-5x markup for USDT. Nova finds the gaps.',badge:'b-arbitrage',pot:'$200-800/mo',time:'Week 1'},
+  {n:8,title:'DeFi Yield on USDT',desc:'Once you have your first USDT, stack it on Binance Earn or Aave (5-15% APY). 100% passive from there.',badge:'b-invest',pot:'$10-300/mo',time:'After first sale'},
+];
+function buildPlaybook(){
+  const g=document.getElementById('pb-grid'); g.innerHTML='';
+  PLAYS.forEach(p=>{ const c=document.createElement('div'); c.className='pb-card'; c.innerHTML=`<div class="pb-num">PLAY #${p.n}</div><div class="pb-ttl">${p.title}</div><div class="pb-desc">${p.desc}</div><span class="badge ${p.badge}">${p.badge.replace('b-','').toUpperCase()}</span><div class="pb-foot"><span>Monthly: <strong style="color:var(--g)">${p.pot}</strong></span><span>Start: <strong style="color:var(--amber)">${p.time}</strong></span></div>`; g.appendChild(c); });
+}
+
+// ══════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════
+function switchTab(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el) el.classList.add('active');
+  if(id==='settings') populateSettings();
+  if(id==='wallet') renderWallet();
+}
+function selAll(){ AGENTS.forEach(a=>{ selAgents.add(a.id); document.querySelectorAll(`[data-id="${a.id}"]`).forEach(el=>el.classList.add('sel')); }); }
+function selNone(){ selAgents.clear(); document.querySelectorAll('.ag-toggle').forEach(el=>el.classList.remove('sel')); }
+
+// ══════════════════════════════════════
+// BOOT
+// ══════════════════════════════════════
+loadCFG();
+if(CFG.name && CFG.wallet){
+  document.getElementById('setup-screen').classList.add('hidden');
+  document.getElementById('app').classList.add('visible');
+  initApp();
+} else {
+  if(CFG.name) document.getElementById('s-name').value=CFG.name;
+  if(CFG.niche) document.getElementById('s-niche').value=CFG.niche;
+  if(CFG.wallet) document.getElementById('s-wallet').value=CFG.wallet;
+}
+
+// ══════════════════════════════════════
+// VIDEO GENERATOR ENGINE
+// ══════════════════════════════════════
+let curPlatform=''; let curTitle=''; let videoLines=[]; let videoTimer=null; let videoIdx=0; let videoSec=0;
+
+function parseScriptLines(raw){
+  // Extract the word-for-word script section
+  const lines=[];
+  const rawLines=raw.split('\n');
+  let inScript=false;
+  let affiliateLink='';
+
+  // Find affiliate link
+  const linkMatch=raw.match(/https?:\/\/[^\s]+/);
+  if(linkMatch) affiliateLink=linkMatch[0];
+
+  for(let i=0;i<rawLines.length;i++){
+    const line=rawLines[i].trim();
+    if(!line) continue;
+
+    // Detect script section start
+    if(line.includes('WORD-FOR-WORD SCRIPT')||line.includes('🎙️')) { inScript=true; continue; }
+    // Detect script section end
+    if(inScript && (line.includes('VIDEO DESCRIPTION')||line.includes('📋')||line.includes('TAGS')||line.includes('🏷️'))) { inScript=false; continue; }
+
+    if(inScript){
+      // Clean up timing markers and brackets
+      let clean=line.replace(/\[\d+-?\d* sec\]/gi,'').replace(/\[.*?\]/g,'').replace(/^[\*\-•▸►]+/,'').trim();
+      // Remove labels like HOOK: PROBLEM: etc
+      clean=clean.replace(/^(HOOK|PROBLEM|SOLUTION|PROOF\/BENEFIT|PROOF|BENEFIT|CTA):\s*/i,'').trim();
+      if(clean.length>3) lines.push(clean);
+    }
+  }
+
+  // If parsing failed, fall back to splitting everything into chunks
+  if(lines.length<3){
+    const allText=raw.replace(/🎬.*?\n/g,'').replace(/🎙️.*?\n/g,'').replace(/📋.*?\n/g,'').replace(/🏷️.*?\n/g,'').replace(/💡.*?\n/g,'');
+    allText.split('\n').forEach(l=>{
+      const c=l.trim().replace(/^[\[\]\*\-•▸►0-9sec]+/gi,'').trim();
+      if(c.length>8 && !c.includes('http')) lines.push(c);
+    });
+  }
+
+  // Add affiliate link as last slide
+  if(affiliateLink){
+    lines.push('🔗 Affiliate link in description!');
+    lines.push(affiliateLink);
+  } else {
+    lines.push('🔗 Link in description below!');
+    lines.push('Like & Subscribe for more tips!');
+  }
+
+  return lines.slice(0,20); // max 20 slides
+}
+
+function launchVideo(){
+  if(!curContent){ alert('No script loaded.'); return; }
+  videoLines=parseScriptLines(curContent);
+  if(!videoLines.length){ alert('Could not parse script. Copy it manually.'); return; }
+  videoIdx=0; videoSec=0;
+  document.getElementById('vid-logo').textContent=CFG.name||'Nova';
+  closeContent();
+  document.getElementById('video-overlay').classList.add('open');
+  runVideoSlide();
+}
+
+function runVideoSlide(){
+  if(videoTimer) clearTimeout(videoTimer);
+  if(videoIdx>=videoLines.length){
+    document.getElementById('video-text').innerHTML='<span class="hl">✅ Done!</span><br><span style="font-size:16px;color:rgba(255,255,255,.6);">Screen recording complete.<br>Upload to YouTube Shorts now.</span>';
+    document.getElementById('vid-progress').style.width='100%';
+    return;
+  }
+
+  const line=videoLines[videoIdx];
+  const isLink=line.startsWith('http');
+  const isLast=videoIdx>=videoLines.length-2;
+  const isCTA=line.includes('🔗')||line.includes('Link in')||line.includes('Subscribe');
+
+  let html='';
+  if(isLink){
+    html=`<span class="link-line">${line}</span>`;
+  } else if(isCTA||isLast){
+    html=`<span class="hl">${line}</span>`;
+  } else {
+    html=line;
+  }
+
+  document.getElementById('video-text').innerHTML=html;
+
+  // Calculate display time: ~1 word per 0.4 sec, min 2s max 6s
+  const words=line.split(' ').length;
+  const displayMs=Math.min(6000,Math.max(2000,words*420));
+
+  // Progress bar
+  const totalLines=videoLines.length;
+  const pct=((videoIdx+1)/totalLines)*100;
+  document.getElementById('vid-progress').style.width=pct+'%';
+
+  // Counter
+  videoSec+=Math.round(displayMs/1000);
+  document.getElementById('vid-counter').textContent=videoSec+'s';
+
+  videoIdx++;
+  videoTimer=setTimeout(runVideoSlide,displayMs);
+}
+
+function restartVideo(){
+  videoIdx=0; videoSec=0;
+  document.getElementById('vid-progress').style.width='0%';
+  document.getElementById('vid-counter').textContent='0s';
+  runVideoSlide();
+}
+
+function closeVideo(){
+  if(videoTimer) clearTimeout(videoTimer);
+  document.getElementById('video-overlay').classList.remove('open');
+}
+
+</script>
+</body>
+</html>
